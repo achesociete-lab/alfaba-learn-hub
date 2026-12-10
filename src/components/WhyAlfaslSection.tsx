@@ -7,39 +7,71 @@ import { Button } from "@/components/ui/button";
 const steps = [
   {
     num: "01",
-    emoji: "🔤",
     title: "L'alphabet",
     arabic: "الحُرُوف",
     desc: "28 lettres avec audio. Tu apprends à lire chaque lettre dans ses 4 formes.",
     detail: "Niveau 1 · 19 leçons · 15 min chacune",
-    color: "from-emerald-500/15 to-teal-500/5",
-    border: "border-emerald-500/20",
-    numColor: "text-emerald-500/30",
+    color: "from-emerald-500/12 to-teal-500/5",
+    border: "border-emerald-500/25",
+    numColor: "text-emerald-500/25",
     to: "/niveau-1",
+    visual: (
+      <div className="mt-5 grid grid-cols-4 gap-1.5" dir="rtl">
+        {["أ","ب","ت","ث","ج","ح","خ","د"].map((l) => (
+          <div key={l} className="flex flex-col items-center justify-center h-11 bg-emerald-500/8 border border-emerald-500/15 rounded-xl hover:bg-emerald-500/15 transition-colors">
+            <span className="font-arabic text-xl text-emerald-300 leading-none">{l}</span>
+          </div>
+        ))}
+      </div>
+    ),
   },
   {
     num: "02",
-    emoji: "🏛️",
     title: "La grammaire",
     arabic: "النَّحْو",
     desc: "Phrases, verbes, pronoms. Tu comprends la structure de la langue du Coran.",
     detail: "Niveau 2 · 17 leçons · Grammaire & compréhension",
-    color: "from-amber-500/15 to-yellow-500/5",
-    border: "border-amber-500/20",
-    numColor: "text-amber-500/30",
+    color: "from-amber-500/12 to-yellow-500/5",
+    border: "border-amber-500/25",
+    numColor: "text-amber-500/25",
     to: "/niveau-2",
+    visual: (
+      <div className="mt-5 bg-amber-500/8 border border-amber-500/15 rounded-xl p-4 text-center space-y-2">
+        <p className="font-arabic text-2xl leading-relaxed" dir="rtl">
+          <span className="text-slate-400">الرَّجُلُ </span>
+          <span className="text-amber-300 border-b border-amber-400/50">كَبِيرٌ</span>
+        </p>
+        <p className="text-xs text-slate-500">L'homme est grand · <span className="text-amber-400/70">phrase nominale</span></p>
+        <p className="font-arabic text-xl leading-relaxed" dir="rtl">
+          <span className="text-emerald-300/70">ذَهَبَ</span>
+          <span className="text-slate-400"> الوَلَدُ</span>
+        </p>
+        <p className="text-xs text-slate-500">L'enfant est parti · <span className="text-emerald-400/70">phrase verbale</span></p>
+      </div>
+    ),
   },
   {
     num: "03",
-    emoji: "📖",
     title: "La lecture",
     arabic: "التِّلَاوَة",
     desc: "Tu lis les sourates sans aide. Tu comprends ce que tu récites dans ta prière.",
     detail: "Objectif final · Coran + textes classiques",
-    color: "from-indigo-500/15 to-purple-500/5",
-    border: "border-indigo-500/20",
-    numColor: "text-indigo-500/30",
+    color: "from-indigo-500/12 to-purple-500/5",
+    border: "border-indigo-500/25",
+    numColor: "text-indigo-500/25",
     to: "/niveau-1",
+    visual: (
+      <div className="mt-5 bg-indigo-500/8 border border-indigo-500/15 rounded-xl p-5 text-center">
+        <p className="text-xs text-slate-600 uppercase tracking-widest mb-3">Tu pourras lire</p>
+        <p className="font-arabic text-lg text-indigo-200 leading-loose" dir="rtl">
+          بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
+        </p>
+        <div className="mt-3 h-px bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent" />
+        <p className="font-arabic text-base text-indigo-300/70 leading-loose mt-3" dir="rtl">
+          الحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ
+        </p>
+      </div>
+    ),
   },
 ];
 
@@ -69,7 +101,7 @@ const WhyAlfaslSection = () => (
 
       {/* Steps */}
       <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
-        {steps.map(({ num, emoji, title, arabic, desc, detail, color, border, numColor, to }, i) => (
+        {steps.map(({ num, title, arabic, desc, detail, color, border, numColor, to, visual }, i) => (
           <motion.div
             key={title}
             initial={{ opacity: 0, y: 40, scale: 0.95 }}
@@ -97,20 +129,14 @@ const WhyAlfaslSection = () => (
                   {num}
                 </motion.p>
                 <div className="flex items-center gap-3 mb-4">
-                  <motion.span
-                    className="text-3xl"
-                    whileHover={{ scale: 1.3, rotate: [0, -10, 10, 0] }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                  >
-                    {emoji}
-                  </motion.span>
                   <div>
                     <h3 className="text-xl font-black text-white">{title}</h3>
-                    <p className="font-arabic text-slate-400 text-sm">{arabic}</p>
+                    <p className="font-arabic text-slate-400 text-base">{arabic}</p>
                   </div>
                 </div>
-                <p className="text-slate-300 leading-relaxed mb-5">{desc}</p>
-                <div className="inline-flex text-xs text-slate-500 bg-white/5 border border-white/8 px-3 py-1.5 rounded-full mb-5">
+                <p className="text-slate-300 leading-relaxed mb-3">{desc}</p>
+                {visual}
+                <div className="inline-flex text-xs text-slate-500 bg-white/5 border border-white/8 px-3 py-1.5 rounded-full mt-5 mb-2">
                   {detail}
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-slate-500 group-hover:text-white transition-colors duration-300">
