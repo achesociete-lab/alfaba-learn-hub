@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -71,16 +72,38 @@ const WhyAlfaslSection = () => (
         {steps.map(({ num, emoji, title, arabic, desc, detail, color, border, numColor, to }, i) => (
           <motion.div
             key={title}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 40, scale: 0.95 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.12 }}
+            transition={{ delay: i * 0.15, type: "spring", stiffness: 180, damping: 20 }}
           >
             <Link to={to} className="block h-full group">
-              <div className={`h-full bg-gradient-to-br ${color} border ${border} rounded-3xl p-8 hover:border-opacity-60 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl`}>
-                <p className={`text-7xl font-black ${numColor} leading-none mb-6 select-none`}>{num}</p>
+              <motion.div
+                whileHover={{ y: -6, transition: { type: "spring", stiffness: 300 } }}
+                className={`h-full bg-gradient-to-br ${color} border ${border} rounded-3xl p-8 transition-all duration-300 hover:shadow-2xl relative overflow-hidden`}
+              >
+                {/* Shimmer on hover */}
+                <motion.div
+                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-3xl"
+                  style={{ background: "linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.04) 50%, transparent 60%)" }}
+                />
+                <motion.p
+                  className={`text-8xl font-black ${numColor} leading-none mb-6 select-none`}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.15 + 0.2, duration: 0.5 }}
+                >
+                  {num}
+                </motion.p>
                 <div className="flex items-center gap-3 mb-4">
-                  <span className="text-3xl">{emoji}</span>
+                  <motion.span
+                    className="text-3xl"
+                    whileHover={{ scale: 1.3, rotate: [0, -10, 10, 0] }}
+                    transition={{ type: "spring", stiffness: 300 }}
+                  >
+                    {emoji}
+                  </motion.span>
                   <div>
                     <h3 className="text-xl font-black text-white">{title}</h3>
                     <p className="font-arabic text-slate-400 text-sm">{arabic}</p>
@@ -90,43 +113,27 @@ const WhyAlfaslSection = () => (
                 <div className="inline-flex text-xs text-slate-500 bg-white/5 border border-white/8 px-3 py-1.5 rounded-full mb-5">
                   {detail}
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 group-hover:text-slate-300 transition-colors">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 group-hover:text-white transition-colors duration-300">
                   <span>Voir le programme</span>
-                  <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="h-3 w-3 group-hover:translate-x-2 transition-transform duration-300" />
                 </div>
-              </div>
+              </motion.div>
             </Link>
           </motion.div>
         ))}
       </div>
 
-      {/* Before / After */}
+      {/* CTA final de section */}
       <motion.div
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="max-w-2xl mx-auto text-center"
+        className="text-center"
       >
-        <div className="inline-flex items-center gap-6 bg-slate-800/60 border border-white/8 rounded-2xl px-8 py-5 mb-8">
-          <div className="text-center">
-            <p className="font-arabic text-xl text-slate-500">أَنَا لَا أَعْرِف</p>
-            <p className="text-xs text-slate-600 mt-1">Avant ALFASL</p>
-          </div>
-          <div className="flex flex-col items-center gap-1 text-slate-600 px-2">
-            <div className="w-16 h-px bg-gradient-to-r from-slate-600 via-emerald-500/60 to-slate-600" />
-            <p className="text-[10px] uppercase tracking-widest">ALFASL</p>
-          </div>
-          <div className="text-center">
-            <p className="font-arabic text-xl text-emerald-400">أَنَا أَقْرَأُ الْقُرْآن</p>
-            <p className="text-xs text-slate-400 mt-1">Après N1 + N2</p>
-          </div>
-        </div>
-
-        <div>
-          <Button asChild size="lg" className="gradient-emerald border-0 text-primary-foreground h-12 px-8 rounded-2xl font-bold shadow-lg shadow-primary/20">
-            <Link to="/niveau-1">Commencer gratuitement <ArrowRight className="ml-2 h-4 w-4" /></Link>
-          </Button>
-        </div>
+        <Button asChild size="lg" className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white border-0 h-13 px-10 rounded-2xl font-black shadow-xl shadow-amber-500/25">
+          <Link to="/auth">Commencer gratuitement <ArrowRight className="ml-2 h-4 w-4" /></Link>
+        </Button>
+        <p className="text-xs text-slate-600 mt-3">3 leçons offertes · Sans carte bancaire</p>
       </motion.div>
 
     </div>

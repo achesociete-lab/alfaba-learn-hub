@@ -1,218 +1,205 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
-import { ArrowRight, CheckCircle, BookOpen, Brain, Moon } from "lucide-react";
+import { ArrowRight, CheckCircle, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import HifzApplicationDialog from "@/components/HifzApplicationDialog";
 
-function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
-  const [count, setCount] = useState(0);
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true });
-  useEffect(() => {
-    if (!inView || to === 0) return;
-    const start = Date.now();
-    const timer = setInterval(() => {
-      const elapsed = (Date.now() - start) / 1000;
-      const p = Math.min(elapsed / 1.6, 1);
-      setCount(Math.round((1 - Math.pow(1 - p, 3)) * to));
-      if (p >= 1) clearInterval(timer);
-    }, 16);
-    return () => clearInterval(timer);
-  }, [inView, to]);
-  return <span ref={ref}>{count}{suffix}</span>;
+// ─── Word-by-word animated headline ───────────────────────────────────────────
+function AnimatedLine({
+  text,
+  className,
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
+  const words = text.split(" ");
+  return (
+    <span className={className}>
+      {words.map((word, i) => (
+        <motion.span
+          key={i}
+          initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ delay: delay + i * 0.07, duration: 0.5, ease: "easeOut" }}
+          className="inline-block mr-[0.25em]"
+        >
+          {word}
+        </motion.span>
+      ))}
+    </span>
+  );
 }
 
-const features = [
-  { icon: BookOpen, label: "Niveau 1 & 2",   sub: "Alphabet + Grammaire", color: "text-amber-400", bg: "bg-amber-500/8 border-amber-500/15" },
-  { icon: Brain,    label: "Tuteur IA",       sub: "Musa'id · 24h/24",    color: "text-amber-400", bg: "bg-amber-500/8 border-amber-500/15" },
-  { icon: Moon,     label: "Hifd al-Qur'ān",  sub: "Prof dédié · visio",  color: "text-amber-400", bg: "bg-amber-500/8 border-amber-500/15" },
-];
+// ─── Shimmer CTA ───────────────────────────────────────────────────────────────
+function ShimmerButton({ children, ...props }: React.ComponentProps<typeof Button> & { asChild?: boolean }) {
+  return (
+    <div className="relative inline-block">
+      <Button {...props}>{children}</Button>
+      <motion.div
+        className="absolute inset-0 rounded-2xl pointer-events-none overflow-hidden"
+        initial={false}
+      >
+        <motion.div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%)",
+            backgroundSize: "200% 100%",
+          }}
+          animate={{ backgroundPosition: ["200% center", "-200% center"] }}
+          transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 3, ease: "linear" }}
+        />
+      </motion.div>
+    </div>
+  );
+}
 
 const HeroSection = () => {
-  const [studentCount, setStudentCount] = useState<number>(0);
-
-  useEffect(() => {
-    supabase.rpc("get_public_stats" as any).then(({ data }) => {
-      if (data?.student_count) setStudentCount(Number(data.student_count));
-    });
-  }, []);
-
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-slate-950">
+    <section className="relative min-h-screen flex flex-col overflow-hidden bg-slate-950">
 
-      {/* Glows */}
+      {/* ── Announcement bar — Hifd urgence ─────────────────────────────── */}
       <motion.div
-        animate={{ scale: [1, 1.12, 1], opacity: [0.08, 0.15, 0.08] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[600px] bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"
-      />
-      <motion.div
-        animate={{ scale: [1, 1.2, 1], opacity: [0.05, 0.1, 0.05] }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="absolute bottom-0 right-0 w-[600px] h-[500px] bg-amber-500/8 rounded-full blur-3xl pointer-events-none"
-      />
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+        className="relative z-20 bg-amber-500/10 border-b border-amber-500/20 py-2.5 px-4 text-center"
+      >
+        <span className="text-xs sm:text-sm text-amber-300 font-medium">
+          🌙 Programme Hifd al-Qur'ān — Places limitées ·{" "}
+        </span>
+        <HifzApplicationDialog
+          triggerClassName="text-xs sm:text-sm text-amber-400 font-bold underline underline-offset-2 hover:text-amber-300 transition-colors"
+          triggerLabel="Déposer ma candidature →"
+        />
+      </motion.div>
 
-      {/* Grid subtil */}
-      <div
-        className="absolute inset-0 opacity-[0.025] pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(52,211,153,0.5) 1px, transparent 1px), linear-gradient(to right, rgba(52,211,153,0.5) 1px, transparent 1px)",
-          backgroundSize: "72px 72px",
-        }}
-      />
+      {/* ── Background ───────────────────────────────────────────────────── */}
+      <div className="absolute inset-0 pointer-events-none">
+        {/* Glow émeraude — respire */}
+        <motion.div
+          animate={{ scale: [1, 1.15, 1], opacity: [0.1, 0.18, 0.1] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-emerald-500/10 rounded-full blur-3xl"
+        />
+        {/* Glow ambre — bas droite */}
+        <motion.div
+          animate={{ scale: [1, 1.2, 1], opacity: [0.06, 0.12, 0.06] }}
+          transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 3 }}
+          className="absolute bottom-0 right-0 w-[700px] h-[500px] bg-amber-500/8 rounded-full blur-3xl"
+        />
+        {/* Grille */}
+        <div
+          className="absolute inset-0 opacity-[0.025]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(52,211,153,0.6) 1px, transparent 1px), linear-gradient(to right, rgba(52,211,153,0.6) 1px, transparent 1px)",
+            backgroundSize: "80px 80px",
+          }}
+        />
+      </div>
 
       {/* Top gold line */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent z-10" />
 
-      <div className="container mx-auto px-4 relative z-10 flex flex-col items-center text-center pt-32 pb-20">
+      {/* ── Content ──────────────────────────────────────────────────────── */}
+      <div className="flex-1 flex flex-col items-center justify-center container mx-auto px-4 relative z-10 pt-16 pb-20 text-center">
 
         {/* Badge */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.1, type: "spring", stiffness: 200 }}
           className="inline-flex items-center gap-2 bg-white/5 border border-white/10 backdrop-blur-sm px-5 py-2 rounded-full mb-10"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-sm text-slate-300 font-medium">Méthode pour francophones · Arabe coranique</span>
         </motion.div>
 
-        {/* Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 28 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-          className="text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.07] tracking-tight mb-6 max-w-4xl"
-        >
-          Tu récites Al-Fatiha<br />
-          17 fois par jour.{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-400">
-            Comprends-la enfin.
+        {/* Headline animé mot à mot */}
+        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-white leading-[1.1] tracking-tight mb-6 max-w-4xl">
+          <span className="block">
+            <AnimatedLine text="Tu récites Al-Fatiha" delay={0.2} />
           </span>
-        </motion.h1>
+          <span className="block">
+            <AnimatedLine text="17 fois par jour." delay={0.55} />
+          </span>
+          <span className="block mt-1">
+            <AnimatedLine
+              text="Comprends-la enfin."
+              delay={0.9}
+              className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400"
+            />
+          </span>
+        </h1>
 
         {/* Sub */}
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
-          className="text-lg sm:text-xl text-slate-400 max-w-lg mb-10 leading-relaxed"
+          transition={{ delay: 1.4, duration: 0.6 }}
+          className="text-lg sm:text-xl text-slate-400 max-w-md mb-10 leading-relaxed"
         >
-          Méthode progressive pour francophones — de l'alphabet
-          à la grammaire du Coran, en 15 min par jour.
+          Méthode progressive · 15 min par jour · conçue pour les francophones.
         </motion.p>
 
-        {/* CTAs */}
+        {/* CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          className="flex flex-col sm:flex-row items-center gap-4 mb-8"
+          initial={{ opacity: 0, y: 12, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ delay: 1.6, type: "spring", stiffness: 180 }}
+          className="mb-8"
         >
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
-            <Button
-              asChild size="lg"
-              className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-base px-10 h-14 rounded-2xl shadow-xl shadow-amber-500/30 border-0"
-            >
-              <Link to="/auth">Commencer gratuitement <ArrowRight className="ml-2 h-5 w-5" /></Link>
-            </Button>
-          </motion.div>
-          <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-            <Button
-              asChild size="lg" variant="outline"
-              className="border-white/15 text-white hover:bg-white/8 bg-white/5 backdrop-blur-sm h-14 px-8 rounded-2xl"
-            >
-              <Link to="/niveau-1">Voir le programme →</Link>
-            </Button>
-          </motion.div>
+          <ShimmerButton
+            asChild
+            size="lg"
+            className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-base px-12 h-14 rounded-2xl shadow-2xl shadow-amber-500/30 border-0"
+          >
+            <Link to="/auth">
+              Commencer gratuitement <ArrowRight className="ml-2 h-5 w-5" />
+            </Link>
+          </ShimmerButton>
         </motion.div>
 
         {/* Trust */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 1.8 }}
           className="flex flex-wrap items-center justify-center gap-5 text-sm text-slate-500 mb-16"
         >
-          {["3 leçons offertes", "Sans carte bancaire", "Dès 7€/mois"].map((item) => (
-            <span key={item} className="flex items-center gap-1.5">
+          {["3 leçons offertes", "Sans carte bancaire", "Dès 7€/mois"].map((item, i) => (
+            <motion.span
+              key={item}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 1.9 + i * 0.1 }}
+              className="flex items-center gap-1.5"
+            >
               <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />{item}
-            </span>
+            </motion.span>
           ))}
         </motion.div>
 
-        {/* Feature chips */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6 }}
-          className="flex flex-wrap justify-center gap-3 mb-14"
-        >
-          {features.map(({ icon: Icon, label, sub, color, bg }, i) => (
-            <motion.div
-              key={label}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.65 + i * 0.08 }}
-              className={`flex items-center gap-3 border ${bg} px-4 py-2.5 rounded-2xl backdrop-blur-sm`}
-            >
-              <Icon className={`h-4 w-4 ${color} shrink-0`} />
-              <div className="text-left">
-                <p className={`text-xs font-bold ${color}`}>{label}</p>
-                <p className="text-[10px] text-slate-500">{sub}</p>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Arabic showcase */}
+        {/* Hifd CTA secondaire — card discrète mais visible */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.75 }}
-          className="w-full max-w-2xl mb-14"
+          transition={{ delay: 2.0 }}
+          className="flex items-center gap-3 bg-slate-900/60 border border-amber-500/20 backdrop-blur-sm px-6 py-4 rounded-2xl"
         >
-          <p className="text-xs text-slate-600 uppercase tracking-widest mb-4">Tu pourras lire</p>
-          <div className="grid grid-cols-3 gap-3">
-            {[
-              { ar: "بِسْمِ اللَّهِ", fr: "Au nom d'Allah" },
-              { ar: "الحَمْدُ لِلَّهِ", fr: "Louange à Allah" },
-              { ar: "اللَّهُ أَكْبَرُ", fr: "Allah est le Plus Grand" },
-            ].map(({ ar, fr }) => (
-              <div key={ar} className="bg-slate-900/60 border border-white/6 rounded-2xl p-4 text-center backdrop-blur-sm">
-                <p className="font-arabic text-xl sm:text-2xl text-amber-300 leading-relaxed" dir="rtl">{ar}</p>
-                <p className="text-[11px] text-slate-500 mt-2">{fr}</p>
-              </div>
-            ))}
+          <Moon className="h-5 w-5 text-amber-400 shrink-0" />
+          <div className="text-left">
+            <p className="text-sm font-bold text-white">Tu veux mémoriser le Coran ?</p>
+            <p className="text-xs text-slate-400">Programme Hifd avec un professeur dédié</p>
           </div>
-        </motion.div>
-
-        {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.85 }}
-          className="w-full max-w-sm grid grid-cols-3 divide-x divide-white/8 border border-white/8 rounded-2xl overflow-hidden"
-        >
-          {[
-            { value: studentCount > 0 ? studentCount : null, suffix: "", label: "élèves", fallback: "—" },
-            { value: 28, suffix: "", label: "leçons" },
-            { value: 2, suffix: "", label: "niveaux" },
-          ].map(({ value, suffix, label, fallback }, i) => (
-            <motion.div
-              key={label}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.9 + i * 0.08 }}
-              className="bg-slate-900/50 backdrop-blur-sm py-5 text-center"
-            >
-              <p className="text-2xl font-black text-amber-400">
-                {value != null ? <Counter to={value} suffix={suffix} /> : (fallback ?? "—")}
-              </p>
-              <p className="text-xs text-slate-500 mt-0.5 uppercase tracking-widest">{label}</p>
-            </motion.div>
-          ))}
+          <HifzApplicationDialog
+            triggerClassName="ml-2 text-xs font-bold text-amber-400 hover:text-amber-300 transition-colors whitespace-nowrap"
+            triggerLabel="Candidater →"
+          />
         </motion.div>
 
       </div>
