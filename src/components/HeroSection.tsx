@@ -24,9 +24,9 @@ function Counter({ to, suffix = "" }: { to: number; suffix?: string }) {
 }
 
 const features = [
-  { icon: BookOpen, label: "Niveau 1 & 2",    sub: "Alphabet + Grammaire",  color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20" },
-  { icon: Brain,    label: "Tuteur IA",        sub: "Musa'id · 24h/24",     color: "text-sky-400",     bg: "bg-sky-500/10 border-sky-500/20" },
-  { icon: Moon,     label: "Hifd al-Qur'ān",   sub: "Prof dédié · visio",   color: "text-amber-400",   bg: "bg-amber-500/10 border-amber-500/20" },
+  { icon: BookOpen, label: "Niveau 1 & 2",   sub: "Alphabet + Grammaire", color: "text-amber-400", bg: "bg-amber-500/8 border-amber-500/15" },
+  { icon: Brain,    label: "Tuteur IA",       sub: "Musa'id · 24h/24",    color: "text-amber-400", bg: "bg-amber-500/8 border-amber-500/15" },
+  { icon: Moon,     label: "Hifd al-Qur'ān",  sub: "Prof dédié · visio",  color: "text-amber-400", bg: "bg-amber-500/8 border-amber-500/15" },
 ];
 
 const HeroSection = () => {
@@ -97,10 +97,10 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="text-lg sm:text-xl text-slate-400 max-w-xl mb-10 leading-relaxed"
+          className="text-lg sm:text-xl text-slate-400 max-w-lg mb-10 leading-relaxed"
         >
-          De l'alphabet à la grammaire du Coran — leçons de 15 min,
-          tuteur IA, et un vrai professeur pour le Hifd.
+          Méthode progressive pour francophones — de l'alphabet
+          à la grammaire du Coran, en 15 min par jour.
         </motion.p>
 
         {/* CTAs */}
@@ -113,7 +113,7 @@ const HeroSection = () => {
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
             <Button
               asChild size="lg"
-              className="bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-black text-base px-10 h-14 rounded-2xl shadow-xl shadow-amber-500/30 border-0"
+              className="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-base px-10 h-14 rounded-2xl shadow-xl shadow-amber-500/30 border-0"
             >
               <Link to="/auth">Commencer gratuitement <ArrowRight className="ml-2 h-5 w-5" /></Link>
             </Button>
@@ -196,7 +196,7 @@ const HeroSection = () => {
           className="w-full max-w-sm grid grid-cols-3 divide-x divide-white/8 border border-white/8 rounded-2xl overflow-hidden"
         >
           {[
-            { value: studentCount > 0 ? studentCount : null, suffix: "+", label: "élèves", fallback: "—" },
+            { value: studentCount > 0 ? studentCount : null, suffix: "", label: "élèves", fallback: "—" },
             { value: 28, suffix: "", label: "leçons" },
             { value: 2, suffix: "", label: "niveaux" },
           ].map(({ value, suffix, label, fallback }, i) => (
