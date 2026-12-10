@@ -504,25 +504,64 @@ function DictationTab({ lesson, onAllCorrect }: { lesson: Lesson; onAllCorrect: 
   if (finished) {
     const pct = Math.round((score / shuffledList.length) * 100);
     const passed = pct >= 80;
+    const isPerfect = score === shuffledList.length;
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="p-8 rounded-xl border border-border bg-card text-center space-y-4">
-        <Trophy className="h-16 w-16 mx-auto text-secondary" />
-        <h3 className="text-2xl font-bold text-foreground">Dictée terminée !</h3>
-        <p className="text-lg text-muted-foreground">Score : <span className="font-bold text-primary">{score}</span> / {shuffledList.length} ({pct}%)</p>
-        <Progress value={pct} className="h-3 max-w-xs mx-auto" />
-        <p className="text-sm text-muted-foreground">{passed ? (score === shuffledList.length ? "Excellent ! 🎉" : "Très bien ! 👏") : "Encore un petit effort ! Il faut 80% pour passer à la suite. 💪"}</p>
-        {wrongAnswers.length > 0 && (
-          <div className="text-left mt-4 space-y-2">
-            <h4 className="text-sm font-semibold text-foreground">❌ Mots ratés :</h4>
-            {wrongAnswers.map((wa, i) => (
-              <div key={i} className="p-3 rounded-lg bg-destructive/5 border border-destructive/10 text-sm">
-                <p className="text-destructive">Ta réponse : <span className="font-arabic text-lg">{wa.userAnswer || "—"}</span></p>
-                <p className="text-primary">Bonne réponse : <span className="font-arabic text-lg">{wa.correctAnswer}</span></p>
-              </div>
-            ))}
-          </div>
-        )}
-        <Button onClick={reset} className="gap-2"><RotateCcw className="h-4 w-4" /> Recommencer</Button>
+      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted/30 overflow-hidden text-center">
+        {/* Score circle */}
+        <div className={`py-8 px-6 ${passed ? "bg-gradient-to-b from-emerald-500/10 to-transparent" : "bg-gradient-to-b from-amber-500/10 to-transparent"}`}>
+          <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.1 }}
+            className="relative inline-flex items-center justify-center">
+            <svg className="w-28 h-28 -rotate-90">
+              <circle cx="56" cy="56" r="48" stroke="hsl(var(--border))" strokeWidth="8" fill="none" />
+              <motion.circle cx="56" cy="56" r="48"
+                stroke={passed ? "hsl(var(--primary))" : "hsl(var(--secondary))"}
+                strokeWidth="8" fill="none" strokeLinecap="round"
+                strokeDasharray={`${2 * Math.PI * 48}`}
+                initial={{ strokeDashoffset: 2 * Math.PI * 48 }}
+                animate={{ strokeDashoffset: 2 * Math.PI * 48 * (1 - pct / 100) }}
+                transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-3xl font-black text-foreground">{pct}%</span>
+              <span className="text-xs text-muted-foreground">score</span>
+            </div>
+          </motion.div>
+        </div>
+        <div className="p-6 space-y-3">
+          <motion.h3 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+            className="text-2xl font-black text-foreground">
+            {isPerfect ? "Parfait ! 🎉" : passed ? "Excellent ! 👏" : "Continue ! 💪"}
+          </motion.h3>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
+            className="text-muted-foreground">
+            {score} mot{score > 1 ? "s" : ""} correct{score > 1 ? "s" : ""} sur {shuffledList.length}
+            {!passed && <span className="block text-sm mt-1 text-amber-500">Il faut 80% pour valider la dictée.</span>}
+          </motion.p>
+          {wrongAnswers.length > 0 && (
+            <div className="text-left space-y-2">
+              <h4 className="text-sm font-semibold text-foreground">❌ Mots ratés :</h4>
+              {wrongAnswers.map((wa, i) => (
+                <div key={i} className="p-3 rounded-xl bg-destructive/5 border border-destructive/10 text-sm flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-0.5">Ta réponse :</p>
+                    <span className="font-arabic text-xl text-destructive">{wa.userAnswer || "—"}</span>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-muted-foreground mb-0.5">Bonne réponse :</p>
+                    <span className="font-arabic text-xl text-primary">{wa.correctAnswer}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          <Button onClick={reset} className="gap-2 gradient-emerald border-0 text-primary-foreground h-11 px-6 rounded-xl">
+            <RotateCcw className="h-4 w-4" /> Recommencer
+          </Button>
+        </div>
       </motion.div>
     );
   }
