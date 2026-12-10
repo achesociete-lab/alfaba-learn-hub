@@ -219,15 +219,45 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
   if (finished) {
     const pct = Math.round((score / activeList.length) * 100);
     const passed = pct >= 80;
+    const isPerfect = score === activeList.length;
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="p-8 rounded-xl border border-border bg-card text-center space-y-4">
-        <motion.div initial={{ scale: 0, rotate: -180 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 200, damping: 15 }}>
-          <Trophy className="h-16 w-16 mx-auto text-secondary" />
-        </motion.div>
-        <motion.h3 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="text-2xl font-bold text-foreground">Exercices terminés !</motion.h3>
-        <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="text-lg text-muted-foreground">Score : <span className="font-bold text-primary">{score}</span> / {activeList.length} ({pct}%)</motion.p>
-        <Progress value={pct} className="h-3 max-w-xs mx-auto" />
-        <p className="text-sm text-muted-foreground">{passed ? (score === activeList.length ? "Parfait ! 🎉" : "Très bien ! 👏") : "Encore un petit effort ! Il faut 80% pour passer à la suite. 💪"}</p>
+      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted/30 overflow-hidden text-center">
+        {/* Score circle */}
+        <div className={`py-8 px-6 ${passed ? "bg-gradient-to-b from-emerald-500/10 to-transparent" : "bg-gradient-to-b from-amber-500/10 to-transparent"}`}>
+          <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.1 }}
+            className="relative inline-flex items-center justify-center">
+            <svg className="w-28 h-28 -rotate-90">
+              <circle cx="56" cy="56" r="48" stroke="hsl(var(--border))" strokeWidth="8" fill="none" />
+              <motion.circle cx="56" cy="56" r="48"
+                stroke={passed ? "hsl(var(--primary))" : "hsl(var(--secondary))"}
+                strokeWidth="8" fill="none"
+                strokeLinecap="round"
+                strokeDasharray={`${2 * Math.PI * 48}`}
+                initial={{ strokeDashoffset: 2 * Math.PI * 48 }}
+                animate={{ strokeDashoffset: 2 * Math.PI * 48 * (1 - pct / 100) }}
+                transition={{ duration: 1.2, delay: 0.3, ease: "easeOut" }}
+              />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-3xl font-black text-foreground">{pct}%</span>
+              <span className="text-xs text-muted-foreground">score</span>
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="p-6 space-y-3">
+          <motion.h3 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
+            className="text-2xl font-black text-foreground">
+            {isPerfect ? "Parfait ! 🎉" : passed ? "Très bien ! 👏" : "Continue ! 💪"}
+          </motion.h3>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
+            className="text-muted-foreground">
+            {score} bonne{score > 1 ? "s" : ""} réponse{score > 1 ? "s" : ""} sur {activeList.length}
+            {!passed && <span className="block text-sm mt-1 text-amber-500">Il faut 80% pour passer à la suite.</span>}
+          </motion.p>
         {wrongAnswers.length > 0 && (
           <div className="text-left mt-4 space-y-2">
             <h4 className="text-sm font-semibold text-foreground">❌ Questions ratées :</h4>
@@ -253,75 +283,123 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
 
   return (
     <div className="space-y-4">
-      <div className="space-y-1">
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>Question {current + 1} / {activeList.length}{retryIndices !== null && <span className="text-xs ml-1 text-primary">(révision)</span>}</span>
-          <span>Score : {score}</span>
+      {/* Header */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-semibold text-foreground">
+            Question <span className="text-primary">{current + 1}</span>/{activeList.length}
+            {retryIndices !== null && <span className="text-xs ml-1.5 text-amber-500 font-normal">(révision)</span>}
+          </span>
+          <span className="text-sm font-bold text-foreground">
+            Score : <span className="text-primary">{score}</span>
+          </span>
         </div>
-        <Progress value={Math.round((current / activeList.length) * 100)} className="h-2" />
+        <Progress value={Math.round((current / activeList.length) * 100)} className="h-2.5 rounded-full" />
       </div>
+
       <AnimatePresence mode="wait">
-        <motion.div key={current} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="p-6 rounded-xl border border-border bg-card relative overflow-hidden">
-          <p className="text-lg font-medium text-foreground mb-1">{q.question}</p>
-          {isMulti && <p className="text-xs text-primary mb-3">Sélectionnez toutes les bonnes réponses</p>}
+        <motion.div
+          key={current}
+          initial={{ opacity: 0, y: 16, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -16, scale: 0.98 }}
+          transition={{ type: "spring", stiffness: 260, damping: 24 }}
+          className="rounded-2xl border border-border bg-card overflow-hidden relative"
+        >
+          {/* Question */}
+          <div className="px-6 pt-6 pb-4">
+            <p className="text-xl font-bold text-foreground leading-snug">{q.question}</p>
+            {isMulti && (
+              <p className="text-xs text-primary mt-1.5 font-medium">Sélectionne toutes les bonnes réponses</p>
+            )}
+          </div>
+
+          {/* Praise animation */}
           <AnimatePresence>
             {praiseVisible && (
               <motion.div
-                initial={{ opacity: 1, y: 8, scale: 0.7 }}
-                animate={{ opacity: 0, y: -45, scale: 1.2 }}
-                transition={{ duration: 0.9, ease: "easeOut" }}
-                className="absolute inset-x-0 top-2 flex justify-center pointer-events-none z-20"
+                initial={{ opacity: 1, y: 0, scale: 0.5 }}
+                animate={{ opacity: 0, y: -80, scale: 1.6 }}
+                transition={{ duration: 1.0, ease: "easeOut" }}
+                className="absolute inset-x-0 top-4 flex justify-center pointer-events-none z-30"
               >
-                <span className="font-arabic text-3xl font-bold text-primary drop-shadow-md" dir="rtl">{praiseWord}</span>
+                <span className="font-arabic text-5xl font-black text-primary drop-shadow-xl" dir="rtl">
+                  {praiseWord}
+                </span>
               </motion.div>
             )}
           </AnimatePresence>
+
+          {/* Options */}
           <motion.div
-            animate={shaking ? { x: [-8, 8, -6, 6, -3, 3, 0] } : { x: 0 }}
+            animate={shaking ? { x: [-10, 10, -8, 8, -4, 4, 0] } : { x: 0 }}
             transition={{ duration: 0.4 }}
+            className="px-5 pb-5"
           >
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5">
               {q.options.map((opt, idx) => {
-                let cls = "border border-border bg-background hover:bg-muted";
+                const isArabic = /[؀-ۿ]/.test(opt);
+                let cls = "border-2 border-border bg-background hover:border-primary/40 hover:bg-primary/5 text-foreground";
+                let icon = null;
                 if (isMulti) {
                   const isCorrect = correctIndexes!.includes(idx);
                   const isChosen = multiSelected.includes(idx);
                   if (submitted) {
-                    if (isCorrect) cls = "border-primary bg-primary/10 text-primary";
-                    else if (isChosen) cls = "border-destructive bg-destructive/10 text-destructive";
-                  } else if (isChosen) cls = "border-primary bg-primary/10 text-primary";
-                } else {
-                  if (selected !== null) { if (idx === q.correctIndex) cls = "border-primary bg-primary/10 text-primary"; else if (idx === selected) cls = "border-destructive bg-destructive/10 text-destructive"; }
+                    if (isCorrect) { cls = "border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"; icon = <CheckCircle className="h-4 w-4 shrink-0" />; }
+                    else if (isChosen) { cls = "border-2 border-red-500 bg-red-500/10 text-red-700 dark:text-red-300"; icon = <XCircle className="h-4 w-4 shrink-0" />; }
+                  } else if (isChosen) { cls = "border-2 border-primary bg-primary/10 text-primary"; }
+                } else if (selected !== null) {
+                  if (idx === q.correctIndex) { cls = "border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"; icon = <CheckCircle className="h-4 w-4 shrink-0" />; }
+                  else if (idx === selected) { cls = "border-2 border-red-500 bg-red-500/10 text-red-700 dark:text-red-300"; icon = <XCircle className="h-4 w-4 shrink-0" />; }
                 }
                 return (
                   <motion.button
                     key={idx}
                     onClick={() => handleSelect(idx)}
                     disabled={isAnswered}
+                    whileHover={!isAnswered ? { scale: 1.02 } : {}}
                     whileTap={!isAnswered ? { scale: 0.96 } : {}}
-                    animate={selected === idx && idx === q.correctIndex ? { scale: [1, 1.07, 1] } : {}}
-                    transition={{ duration: 0.3 }}
-                    className={`p-4 rounded-lg text-base font-medium transition-all ${cls}`}
+                    animate={selected === idx && idx === q.correctIndex ? { scale: [1, 1.06, 1] } : {}}
+                    transition={{ duration: 0.25 }}
+                    className={`flex items-center justify-between gap-2 p-4 rounded-xl transition-all font-medium text-left ${cls} ${isArabic ? "font-arabic text-2xl flex-row-reverse" : "text-base"}`}
                   >
-                    {opt}
-                    {isMulti && submitted && correctIndexes!.includes(idx) && <CheckCircle className="h-4 w-4 inline ml-2" />}
-                    {isMulti && submitted && !correctIndexes!.includes(idx) && multiSelected.includes(idx) && <XCircle className="h-4 w-4 inline ml-2" />}
-                    {!isMulti && selected !== null && idx === q.correctIndex && <CheckCircle className="h-4 w-4 inline ml-2" />}
-                    {!isMulti && selected !== null && idx === selected && idx !== q.correctIndex && <XCircle className="h-4 w-4 inline ml-2" />}
+                    <span>{opt}</span>
+                    {icon}
                   </motion.button>
                 );
               })}
             </div>
+
             {isMulti && !submitted && (
-              <Button onClick={handleSubmitMulti} disabled={multiSelected.length === 0} className="w-full mt-3 gap-2">
+              <Button onClick={handleSubmitMulti} disabled={multiSelected.length === 0}
+                className="w-full mt-3 gap-2 h-11 rounded-xl gradient-emerald border-0 text-primary-foreground">
                 <CheckCircle className="h-4 w-4" /> Valider mes réponses
               </Button>
             )}
           </motion.div>
-          {isAnswered && <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-4 p-3 rounded-lg bg-muted text-sm text-muted-foreground">{q.explanation}</motion.div>}
+
+          {/* Explanation */}
+          {isAnswered && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mx-5 mb-5 p-4 rounded-xl bg-muted border border-border text-sm text-muted-foreground leading-relaxed"
+            >
+              💡 {q.explanation}
+            </motion.div>
+          )}
         </motion.div>
       </AnimatePresence>
-      {isAnswered && <div className="flex justify-end"><Button onClick={next} className="gap-2">{current + 1 >= activeList.length ? "Voir le résultat" : "Suivant"} <ArrowRight className="h-4 w-4" /></Button></div>}
+
+      {isAnswered && (
+        <div className="flex justify-end">
+          <Button onClick={next}
+            className="gap-2 gradient-emerald border-0 text-primary-foreground h-11 px-6 rounded-xl font-semibold">
+            {current + 1 >= activeList.length ? "Voir le résultat" : "Suivant"}
+            <ArrowRight className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
@@ -461,10 +539,49 @@ function DictationTab({ lesson, onAllCorrect }: { lesson: Lesson; onAllCorrect: 
       <AnimatePresence mode="wait">
         <motion.div key={`${current}-${mode}`} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="p-6 rounded-xl border border-border bg-card">
           <p className="text-center text-muted-foreground mb-2 text-sm">Écoutez et {mode === "qcm" ? "choisissez" : "écrivez"} le bon mot :</p>
-          <div className="flex justify-center mb-6">
-            <Button variant="outline" size="lg" onClick={playDictation} disabled={isPlaying} className="gap-3 rounded-full px-8 py-6 text-lg border-primary/30 hover:bg-primary/10">
-              <Volume2 className={`h-6 w-6 ${isPlaying ? "animate-pulse text-primary" : "text-muted-foreground"}`} />{isPlaying ? "Lecture..." : "🔊 Écouter"}
-            </Button>
+          {/* Bouton audio — waveform */}
+          <div className="flex flex-col items-center gap-3 mb-6">
+            <motion.button
+              onClick={playDictation}
+              disabled={isPlaying}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className={`relative flex flex-col items-center justify-center w-28 h-28 rounded-full border-4 transition-all shadow-xl ${
+                isPlaying
+                  ? "border-primary bg-primary/10 shadow-primary/30"
+                  : "border-primary/40 bg-gradient-to-br from-primary/5 to-primary/10 hover:border-primary/70 hover:shadow-primary/20"
+              }`}
+            >
+              {/* Pulse rings when playing */}
+              {isPlaying && (
+                <>
+                  <motion.div className="absolute inset-0 rounded-full border-2 border-primary/30"
+                    animate={{ scale: [1, 1.5, 1.5], opacity: [0.5, 0, 0] }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }} />
+                  <motion.div className="absolute inset-0 rounded-full border-2 border-primary/20"
+                    animate={{ scale: [1, 1.9, 1.9], opacity: [0.3, 0, 0] }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut", delay: 0.3 }} />
+                </>
+              )}
+              {/* Waveform bars */}
+              <div className="flex items-center gap-1 mb-1">
+                {[0.6, 1, 0.7, 1.4, 0.8, 1.2, 0.5].map((h, i) => (
+                  <motion.div
+                    key={i}
+                    className="w-1 rounded-full bg-primary"
+                    animate={isPlaying
+                      ? { scaleY: [h, h * 2.5, h], opacity: [0.6, 1, 0.6] }
+                      : { scaleY: h }}
+                    transition={isPlaying ? { duration: 0.5, repeat: Infinity, delay: i * 0.07, ease: "easeInOut" } : {}}
+                    style={{ height: 20 }}
+                  />
+                ))}
+              </div>
+              <span className="text-xs font-bold text-primary mt-1">
+                {isPlaying ? "En cours…" : "Écouter"}
+              </span>
+            </motion.button>
+            <p className="text-xs text-muted-foreground">Clique pour entendre le mot</p>
           </div>
           {mode === "qcm" ? (
             <div className="space-y-3">
@@ -555,16 +672,34 @@ const LessonDetail = ({ lesson: rawLesson, onBack, onComplete, nextLessonId, onN
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" onClick={onBack} className="gap-2"><ArrowLeft className="h-4 w-4" /> Retour</Button>
-        <div className="text-right">
-          <h2 className="text-lg font-bold text-foreground">{lesson.icon} Leçon {lesson.id} : {lesson.title}</h2>
-          <p className="text-xs text-muted-foreground">{lesson.subtitle}</p>
+      {/* Header */}
+      <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-r from-card to-muted/30 border border-border">
+        <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5 shrink-0 h-9 px-3 rounded-xl">
+          <ArrowLeft className="h-4 w-4" />
+          <span className="hidden sm:inline text-xs">Retour</span>
+        </Button>
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <span className="text-2xl shrink-0">{lesson.icon}</span>
+          <div className="min-w-0">
+            <h2 className="text-sm font-black text-foreground truncate">
+              Leçon {lesson.id} · {lesson.title}
+            </h2>
+            <p className="text-xs text-muted-foreground truncate">{lesson.subtitle}</p>
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <span className="text-xs font-bold text-primary">{completedSteps}/3</span>
+          <p className="text-[10px] text-muted-foreground">étapes</p>
         </div>
       </div>
+
       <div className="space-y-1">
-        <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Progression de la leçon</span><span>{completedSteps}/3 étapes</span></div>
-        <Progress value={Math.round((completedSteps / 3) * 100)} className="h-2" />
+        <Progress value={Math.round((completedSteps / 3) * 100)} className="h-2.5 rounded-full" />
+        <div className="flex justify-between text-[10px] text-muted-foreground px-0.5">
+          {["Leçon", "Exercices", "Dictée"].map((s, i) => (
+            <span key={s} className={i < completedSteps ? "text-primary font-semibold" : ""}>{s}</span>
+          ))}
+        </div>
       </div>
       {isAdmin && !allDone && <Button variant="outline" size="sm" onClick={adminSkip} className="text-xs text-muted-foreground border-dashed">⚡ Passer [admin]</Button>}
 
