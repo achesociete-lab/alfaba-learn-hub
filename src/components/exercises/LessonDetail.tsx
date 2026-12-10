@@ -277,6 +277,7 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
           )}
           {passed && onSwitchToDictation && <Button onClick={onSwitchToDictation} className="gap-2"><PenTool className="h-4 w-4" /> Passer à la Dictée</Button>}
         </div>
+        </div>
       </motion.div>
     );
   }
