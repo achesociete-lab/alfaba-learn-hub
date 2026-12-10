@@ -151,22 +151,54 @@ const HomePricingSection = () => {
           ))}
         </div>
 
-        {/* Hifd — dark card */}
+        {/* Hifd — carte premium */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="max-w-sm mx-auto"
+          className="max-w-3xl mx-auto mt-5"
         >
-          <div className="flex items-center justify-between bg-slate-900 border border-white/8 rounded-2xl px-6 py-4">
-            <div>
-              <p className="font-bold text-white text-sm">Hifd al-Qur'ān</p>
-              <p className="text-xs text-slate-500">Prof dédié · tarif sur devis</p>
+          <div className="relative overflow-hidden rounded-3xl border border-amber-500/30 bg-gradient-to-br from-amber-950/60 via-slate-900 to-slate-900 shadow-2xl shadow-amber-500/10">
+            {/* Top glow line */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
+            {/* Background calligraphy */}
+            <div className="absolute right-6 top-1/2 -translate-y-1/2 font-arabic text-[120px] text-amber-400/5 select-none pointer-events-none leading-none">
+              حِفْظ
             </div>
-            <HifzApplicationDialog
-              triggerClassName="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors"
-              triggerLabel="Candidater →"
-            />
+
+            <div className="relative z-10 p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">
+              {/* Left — infos */}
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="text-2xl">🌙</span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-widest text-amber-400 mb-0.5">Programme exclusif</p>
+                    <h3 className="text-xl font-black text-white">Hifd al-Qur'ān</h3>
+                  </div>
+                </div>
+                <p className="text-slate-300 text-sm leading-relaxed mb-4 max-w-sm">
+                  Mémorise le Coran avec un professeur dédié. 2 séances en visio par semaine, programme personnalisé, suivi de tes 60 hizb en temps réel.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {["Professeur dédié", "2 séances / semaine", "Places limitées"].map((tag) => (
+                    <span key={tag} className="text-xs text-amber-300/80 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right — CTA */}
+              <div className="sm:text-right shrink-0">
+                <p className="text-xs text-slate-500 mb-1">Tarif fixé avec le professeur</p>
+                <p className="text-2xl font-black text-white mb-4">Sur devis</p>
+                <HifzApplicationDialog
+                  triggerClassName="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-bold px-6 py-3 rounded-xl shadow-lg shadow-amber-500/25 transition-all hover:scale-105 text-sm"
+                  triggerLabel="Déposer ma candidature →"
+                />
+                <p className="text-[11px] text-slate-600 mt-2">Réponse sous 48h</p>
+              </div>
+            </div>
           </div>
         </motion.div>
 
