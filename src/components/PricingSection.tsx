@@ -338,40 +338,16 @@ const PricingSection = () => {
           <Ticker />
         </div>
 
-        {/* Billing toggle */}
+        {/* Sans engagement — badge */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
-          className="flex items-center justify-center gap-3 mb-10"
+          className="flex items-center justify-center mb-8"
         >
-          <button
-            onClick={() => setBillingCycle("monthly")}
-            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all ${
-              billingCycle === "monthly"
-                ? "bg-primary text-primary-foreground shadow"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Mensuel
-          </button>
-          <button
-            onClick={() => setBillingCycle("annual")}
-            className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-semibold transition-all ${
-              billingCycle === "annual"
-                ? "bg-primary text-primary-foreground shadow"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Annuel
-            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-              billingCycle === "annual"
-                ? "bg-primary-foreground/20 text-primary-foreground"
-                : "bg-emerald-100 text-emerald-700"
-            }`}>
-              2 mois offerts
-            </span>
-          </button>
+          <span className="inline-flex items-center gap-2 bg-primary/5 border border-primary/15 px-4 py-2 rounded-full text-xs font-semibold text-primary uppercase tracking-widest">
+            Facturation mensuelle · Sans engagement
+          </span>
         </motion.div>
 
         {/* Promo code banner */}
