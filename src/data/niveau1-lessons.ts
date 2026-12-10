@@ -422,7 +422,7 @@ const lesson5: Lesson = {
       arabicExamples: [
         { arabic: "نُورٌ", transliteration: "nûrun", meaning: "lumière" },
         { arabic: "سُورٌ", transliteration: "sûrun", meaning: "mur / rempart" },
-        { arabic: "يَقُول", transliteration: "yaqûl", meaning: "il dit" },
+        { arabic: "يَقُولُ", transliteration: "yaqûlu", meaning: "il dit" },
         { arabic: "رَسُولٌ", transliteration: "rasûlun", meaning: "messager" },
         { arabic: "دُرُوسٌ", transliteration: "durûsun", meaning: "leçons" },
       ],
@@ -830,10 +830,10 @@ const lesson10: Lesson = {
       title: "Récap 8 — Lettres solaires & lunaires (Leçon 9)",
       content: "L'article défini ال (« le / la ») se comporte de deux façons :\n\n• Devant une lettre lunaire → on prononce le « l ». Ex : القَمَر (al-qamar).\n• Devant une lettre solaire → le « l » devient muet et la lettre est doublée. Ex : الشَّمْس (ash-shams).",
       arabicExamples: [
-        { arabic: "القَمَر", transliteration: "al-qamar", meaning: "la lune (lunaire)" },
-        { arabic: "الشَّمْس", transliteration: "ash-shams", meaning: "le soleil (solaire)" },
-        { arabic: "البَيْت", transliteration: "al-bayt", meaning: "la maison (lunaire)" },
-        { arabic: "النُّور", transliteration: "an-noûr", meaning: "la lumière (solaire)" },
+        { arabic: "الْقَمَرُ", transliteration: "al-qamarou", meaning: "la lune (lunaire)" },
+        { arabic: "الشَّمْسُ", transliteration: "ash-shamsou", meaning: "le soleil (solaire)" },
+        { arabic: "الْبَيْتُ", transliteration: "al-baytou", meaning: "la maison (lunaire)" },
+        { arabic: "النُّورُ", transliteration: "an-nûrou", meaning: "la lumière (solaire)" },
       ],
       tip: "14 lettres solaires, 14 lettres lunaires.",
     },

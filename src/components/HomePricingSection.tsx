@@ -163,7 +163,7 @@ const HomePricingSection = () => {
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
             {/* Background calligraphy */}
             <div className="absolute right-6 top-1/2 -translate-y-1/2 font-arabic text-[120px] text-amber-400/5 select-none pointer-events-none leading-none">
-              حِفْظ
+              حِفْظٌ
             </div>
 
             <div className="relative z-10 p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">

@@ -8,7 +8,7 @@ const steps = [
   {
     num: "01",
     title: "L'alphabet",
-    arabic: "الحُرُوف",
+    arabic: "الْحُرُوفُ",
     desc: "28 lettres avec audio. Tu apprends à lire chaque lettre dans ses 4 formes.",
     detail: "Niveau 1 · 19 leçons · 15 min chacune",
     color: "from-emerald-500/12 to-teal-500/5",
@@ -28,7 +28,7 @@ const steps = [
   {
     num: "02",
     title: "La grammaire",
-    arabic: "النَّحْو",
+    arabic: "النَّحْوُ",
     desc: "Phrases, verbes, pronoms. Tu comprends la structure de la langue du Coran.",
     detail: "Niveau 2 · 17 leçons · Grammaire & compréhension",
     color: "from-amber-500/12 to-yellow-500/5",
@@ -53,7 +53,7 @@ const steps = [
   {
     num: "03",
     title: "La lecture",
-    arabic: "التِّلَاوَة",
+    arabic: "التِّلَاوَةُ",
     desc: "Tu lis les sourates sans aide. Tu comprends ce que tu récites dans ta prière.",
     detail: "Objectif final · Coran + textes classiques",
     color: "from-indigo-500/12 to-purple-500/5",

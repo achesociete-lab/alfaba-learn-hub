@@ -12,7 +12,7 @@ const paths = [
     badge: "Arabe",
     badgeBg: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20",
     title: "Apprendre l'arabe",
-    arabic: "تعلُّم اللُّغَة",
+    arabic: "تَعَلُّمُ اللُّغَةِ",
     tagline: "Idéal si tu veux comprendre le Coran seul",
     benefits: [
       "De l'alphabet aux textes coraniques",
@@ -33,7 +33,7 @@ const paths = [
     badge: "Hifd",
     badgeBg: "bg-amber-500/15 text-amber-400 border border-amber-500/20",
     title: "Mémoriser le Coran",
-    arabic: "حِفْظُ الْقُرْآن",
+    arabic: "حِفْظُ الْقُرْآنِ",
     tagline: "Idéal si tu veux mémoriser avec un professeur",
     benefits: [
       "Professeur dédié — 2 séances / semaine",

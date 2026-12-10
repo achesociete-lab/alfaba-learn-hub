@@ -403,7 +403,7 @@ function NonLinkingScreen({ onComplete }: { onComplete: () => void }) {
         <p className="text-sm text-primary font-medium">Exemple : avec ب-ر-ك</p>
         <div className="flex items-center justify-center gap-6">
           <div>
-            <p className="font-arabic text-2xl text-foreground" dir="rtl">بَرَكَة</p>
+            <p className="font-arabic text-2xl text-foreground" dir="rtl">بَرَكَةٌ</p>
             <p className="text-xs text-muted-foreground">baraka (bénédiction)</p>
           </div>
           <div className="text-left text-xs text-slate-500 space-y-0.5">
