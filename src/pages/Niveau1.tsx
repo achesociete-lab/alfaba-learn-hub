@@ -48,13 +48,6 @@ const alphabet = [
   { letter: "ي", name: "Ya",    nameAr: "يَاء",   prononciation: "y / i",                isolated: "ي", initial: "يـ", medial: "ـيـ", final: "ـي",  color: "from-violet-500/20 to-purple-500/10" },
 ];
 
-// ─── Outcomes (hover pour écouter) ────────────────────────────────────────────
-const outcomes = [
-  { arabic: "بِسْمِ اللَّهِ",          fr: "Au nom d'Allah",           emoji: "📖", color: "from-emerald-900/80 to-teal-900/60 hover:from-emerald-800/80 hover:to-teal-800/60", border: "border-emerald-500/30 hover:border-emerald-400/50" },
-  { arabic: "الحَمْدُ لِلَّهِ",         fr: "Louange à Allah",          emoji: "✨", color: "from-amber-900/80 to-yellow-900/60 hover:from-amber-800/80 hover:to-yellow-800/60", border: "border-amber-500/30 hover:border-amber-400/50" },
-  { arabic: "اللَّهُ أَكْبَرُ",         fr: "Allah est le Plus Grand",  emoji: "✨", color: "from-indigo-900/80 to-purple-900/60 hover:from-indigo-800/80 hover:to-purple-800/60", border: "border-indigo-500/30 hover:border-indigo-400/50" },
-];
-
 // ─── TTS ──────────────────────────────────────────────────────────────────────
 function speak(text: string) {
   if (typeof window === "undefined" || !window.speechSynthesis) return;
@@ -259,32 +252,6 @@ const Niveau1 = () => {
             className="text-slate-400 text-lg sm:text-xl max-w-xl mx-auto mb-10 leading-relaxed">
             Méthode progressive pour francophones · 28 lettres · leçons interactives avec audio
           </motion.p>
-
-          {/* Outcome cards */}
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.25 }}
-            className="text-xs font-semibold text-slate-500 uppercase tracking-widest mb-4">
-            Après le Niveau 1, tu pourras lire :
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
-            className="grid sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-10">
-            {outcomes.map((o, i) => (
-              <motion.button key={i}
-                whileHover={{ scale: 1.04, y: -3 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => speak(o.arabic)}
-                className={`bg-gradient-to-br ${o.color} border ${o.border} rounded-2xl p-5 text-left transition-all group cursor-pointer`}>
-                <div className="text-3xl mb-3">{o.emoji}</div>
-                <p className="font-arabic text-2xl sm:text-3xl text-amber-200 leading-relaxed mb-2" dir="rtl">
-                  {o.arabic}
-                </p>
-                <p className="text-xs text-slate-400 mb-3">{o.fr}</p>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 group-hover:text-slate-400 transition-colors">
-                  <Volume2 className="h-3 w-3" />
-                  <span>Cliquer pour écouter</span>
-                </div>
-              </motion.button>
-            ))}
-          </motion.div>
 
           {/* CTAs */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}
