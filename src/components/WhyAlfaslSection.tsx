@@ -1,98 +1,133 @@
 import { motion } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 
-const comparisons = [
-  { feature: "Progression structurée niveau par niveau", us: true, others: false },
-  { feature: "Exercices interactifs corrigés instantanément", us: true, others: false },
-  { feature: "Tuteur IA disponible 24h/24", us: true, others: false },
-  { feature: "Professeur dédié pour le Hifd", us: true, others: false },
-  { feature: "Suivi des hizb mémorisés en temps réel", us: true, others: false },
-  { feature: "Méthode islamique pour francophones", us: true, others: false },
-];
-
-const highlights = [
-  { emoji: "🎯", title: "Progression réelle", desc: "Chaque leçon s'appuie sur la précédente. Vous avancez — vous ne tournez pas en rond." },
-  { emoji: "🧠", title: "Tuteur IA Musa'id", desc: "Un assistant intelligent qui répond à vos questions à toute heure. Jamais seul." },
-  { emoji: "👨‍🏫", title: "Vrai professeur", desc: "Pour le Hifd, séances individuelles en visio. Il vous entend, corrige et s'adapte." },
-  { emoji: "📊", title: "Suivi complet", desc: "Tableau de bord clair : leçons, hizb, évaluations. Vous savez exactement où vous en êtes." },
-  { emoji: "🌙", title: "Méthode islamique", desc: "Conçue pour les francophones qui veulent comprendre et mémoriser le Coran." },
-  { emoji: "💸", title: "Commencez gratuit", desc: "3 leçons complètes offertes, sans carte bancaire. Voyez par vous-même." },
+const steps = [
+  {
+    num: "01",
+    emoji: "🔤",
+    title: "L'alphabet",
+    arabic: "الحُرُوف",
+    desc: "28 lettres avec audio. Tu apprends à lire chaque lettre dans ses 4 formes.",
+    detail: "Niveau 1 · 19 leçons · 15 min chacune",
+    color: "from-emerald-500/15 to-teal-500/5",
+    border: "border-emerald-500/20",
+    numColor: "text-emerald-500/30",
+    to: "/niveau-1",
+  },
+  {
+    num: "02",
+    emoji: "🏛️",
+    title: "La grammaire",
+    arabic: "النَّحْو",
+    desc: "Phrases, verbes, pronoms. Tu comprends la structure de la langue du Coran.",
+    detail: "Niveau 2 · 17 leçons · Grammaire & compréhension",
+    color: "from-amber-500/15 to-yellow-500/5",
+    border: "border-amber-500/20",
+    numColor: "text-amber-500/30",
+    to: "/niveau-2",
+  },
+  {
+    num: "03",
+    emoji: "📖",
+    title: "La lecture",
+    arabic: "التِّلَاوَة",
+    desc: "Tu lis les sourates sans aide. Tu comprends ce que tu récites dans ta prière.",
+    detail: "Objectif final · Coran + textes classiques",
+    color: "from-indigo-500/15 to-purple-500/5",
+    border: "border-indigo-500/20",
+    numColor: "text-indigo-500/30",
+    to: "/niveau-1",
+  },
 ];
 
 const WhyAlfaslSection = () => (
-  <section className="py-24 bg-slate-900">
+  <section className="py-28 bg-slate-900">
     <div className="container mx-auto px-4">
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="text-center mb-14"
+        className="text-center mb-20"
       >
-        <span className="inline-block text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-3 py-1 rounded-full mb-4">
-          Pourquoi ALFASL
+        <span className="inline-block text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-3 py-1.5 rounded-full mb-5">
+          Comment ça marche
         </span>
-        <h2 className="text-3xl sm:text-5xl font-black text-white mb-4 leading-tight">
-          Ce qui nous rend{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">différents</span>
+        <h2 className="text-4xl sm:text-5xl font-black text-white mb-4 leading-tight">
+          3 étapes vers{" "}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">
+            la compréhension
+          </span>
         </h2>
-        <p className="text-slate-400 max-w-xl mx-auto text-lg">
-          La plupart des plateformes proposent des vidéos en groupe. Nous offrons un suivi individuel, une progression réelle et un vrai professeur.
+        <p className="text-slate-400 max-w-md mx-auto text-lg">
+          Une progression claire. Pas de dispersion. Chaque leçon construit sur la précédente.
         </p>
       </motion.div>
 
-      {/* Comparison table */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="max-w-2xl mx-auto mb-20 rounded-3xl overflow-hidden border border-white/8"
-      >
-        <div className="grid grid-cols-3 bg-slate-800 px-6 py-4">
-          <div className="col-span-1 text-sm text-slate-400 font-medium"></div>
-          <div className="text-center">
-            <span className="text-sm font-black text-white">ALFASL</span>
-          </div>
-          <div className="text-center">
-            <span className="text-sm font-medium text-slate-500">Autres</span>
-          </div>
-        </div>
-        {comparisons.map(({ feature, us, others }, i) => (
-          <div key={feature} className={`grid grid-cols-3 px-6 py-4 border-t border-white/5 ${i % 2 === 0 ? "bg-slate-900/50" : "bg-slate-900/20"}`}>
-            <div className="col-span-1 text-sm text-slate-300 pr-4">{feature}</div>
-            <div className="flex justify-center">
-              {us
-                ? <span className="h-6 w-6 rounded-full bg-emerald-500/20 flex items-center justify-center"><Check className="h-3.5 w-3.5 text-emerald-400" /></span>
-                : <span className="h-6 w-6 rounded-full bg-red-500/10 flex items-center justify-center"><X className="h-3.5 w-3.5 text-red-400" /></span>
-              }
-            </div>
-            <div className="flex justify-center">
-              {others
-                ? <span className="h-6 w-6 rounded-full bg-emerald-500/20 flex items-center justify-center"><Check className="h-3.5 w-3.5 text-emerald-400" /></span>
-                : <span className="h-6 w-6 rounded-full bg-red-500/10 flex items-center justify-center"><X className="h-3.5 w-3.5 text-red-400" /></span>
-              }
-            </div>
-          </div>
-        ))}
-      </motion.div>
-
-      {/* Benefits grid */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
-        {highlights.map(({ emoji, title, desc }, i) => (
+      {/* Steps */}
+      <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
+        {steps.map(({ num, emoji, title, arabic, desc, detail, color, border, numColor, to }, i) => (
           <motion.div
             key={title}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.07 }}
-            className="bg-slate-800/50 border border-white/5 rounded-2xl p-6 hover:border-emerald-500/20 hover:bg-slate-800 transition-all duration-300"
+            transition={{ delay: i * 0.12 }}
           >
-            <div className="text-3xl mb-3">{emoji}</div>
-            <h3 className="font-bold text-white mb-2">{title}</h3>
-            <p className="text-sm text-slate-400 leading-relaxed">{desc}</p>
+            <Link to={to} className="block h-full group">
+              <div className={`h-full bg-gradient-to-br ${color} border ${border} rounded-3xl p-8 hover:border-opacity-60 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl`}>
+                <p className={`text-7xl font-black ${numColor} leading-none mb-6 select-none`}>{num}</p>
+                <div className="flex items-center gap-3 mb-4">
+                  <span className="text-3xl">{emoji}</span>
+                  <div>
+                    <h3 className="text-xl font-black text-white">{title}</h3>
+                    <p className="font-arabic text-slate-400 text-sm">{arabic}</p>
+                  </div>
+                </div>
+                <p className="text-slate-300 leading-relaxed mb-5">{desc}</p>
+                <div className="inline-flex text-xs text-slate-500 bg-white/5 border border-white/8 px-3 py-1.5 rounded-full mb-5">
+                  {detail}
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 group-hover:text-slate-300 transition-colors">
+                  <span>Voir le programme</span>
+                  <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </Link>
           </motion.div>
         ))}
       </div>
+
+      {/* Before / After */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        className="max-w-2xl mx-auto text-center"
+      >
+        <div className="inline-flex items-center gap-6 bg-slate-800/60 border border-white/8 rounded-2xl px-8 py-5 mb-8">
+          <div className="text-center">
+            <p className="font-arabic text-xl text-slate-500">أَنَا لَا أَعْرِف</p>
+            <p className="text-xs text-slate-600 mt-1">Avant ALFASL</p>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-slate-600 px-2">
+            <div className="w-16 h-px bg-gradient-to-r from-slate-600 via-emerald-500/60 to-slate-600" />
+            <p className="text-[10px] uppercase tracking-widest">ALFASL</p>
+          </div>
+          <div className="text-center">
+            <p className="font-arabic text-xl text-emerald-400">أَنَا أَقْرَأُ الْقُرْآن</p>
+            <p className="text-xs text-slate-400 mt-1">Après N1 + N2</p>
+          </div>
+        </div>
+
+        <div>
+          <Button asChild size="lg" className="gradient-emerald border-0 text-primary-foreground h-12 px-8 rounded-2xl font-bold shadow-lg shadow-primary/20">
+            <Link to="/niveau-1">Commencer gratuitement <ArrowRight className="ml-2 h-4 w-4" /></Link>
+          </Button>
+        </div>
+      </motion.div>
 
     </div>
   </section>

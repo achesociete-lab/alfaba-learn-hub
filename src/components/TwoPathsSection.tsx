@@ -8,15 +8,16 @@ const paths = [
     icon: BookOpen,
     gradient: "from-emerald-600 to-teal-700",
     glow: "shadow-emerald-500/20",
-    border: "border-emerald-500/20 hover:border-emerald-400/40",
+    border: "border-emerald-500/20 hover:border-emerald-400/50",
     badge: "Arabe",
     badgeBg: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20",
     title: "Apprendre l'arabe",
-    arabic: "تعلُّم اللغة العربية",
+    arabic: "تعلُّم اللُّغَة",
+    tagline: "Idéal si tu veux comprendre le Coran seul",
     benefits: [
-      "De l'alphabet aux textes du Coran",
-      "Exercices interactifs + dictées corrigées",
+      "De l'alphabet aux textes coraniques",
       "Tuteur IA Musa'id disponible 24h/24",
+      "Exercices interactifs + dictées corrigées",
       "2 niveaux progressifs (N1 + N2)",
     ],
     price: "Dès 7€/mois",
@@ -28,15 +29,16 @@ const paths = [
     icon: Moon,
     gradient: "from-amber-500 to-orange-600",
     glow: "shadow-amber-500/20",
-    border: "border-amber-500/20 hover:border-amber-400/40",
+    border: "border-amber-500/20 hover:border-amber-400/50",
     badge: "Hifd",
     badgeBg: "bg-amber-500/15 text-amber-400 border border-amber-500/20",
     title: "Mémoriser le Coran",
     arabic: "حِفْظُ الْقُرْآن",
+    tagline: "Idéal si tu veux mémoriser avec un professeur",
     benefits: [
       "Professeur dédié — 2 séances / semaine",
       "Programme individuel sur mesure",
-      "60 hizb tracés en temps réel",
+      "60 hizb suivis en temps réel",
       "Mémorisation durable — 3 piliers",
     ],
     price: "Tarif sur devis",
@@ -59,11 +61,11 @@ const TwoPathsSection = () => (
           Deux parcours — un seul objectif
         </span>
         <h2 className="text-3xl sm:text-5xl font-black text-white mb-4 leading-tight">
-          Choisissez votre{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">chemin</span>
+          Quel est ton{" "}
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">objectif ?</span>
         </h2>
-        <p className="text-slate-400 max-w-lg mx-auto text-lg">
-          Débutant ou déjà lecteur du Coran — ALFASL a un programme fait pour vous.
+        <p className="text-slate-400 max-w-md mx-auto text-lg">
+          Débutant complet ou déjà lecteur — il y a un programme fait pour toi.
         </p>
       </motion.div>
 
@@ -89,7 +91,8 @@ const TwoPathsSection = () => (
             </div>
 
             <h3 className="text-2xl font-black text-white mb-1">{title}</h3>
-            <p className="font-arabic text-lg text-slate-400 mb-6">{arabic}</p>
+            <p className="font-arabic text-lg text-slate-400 mb-1">{arabic}</p>
+            <p className="text-xs text-slate-500 italic mb-6">{tagline}</p>
 
             <ul className="space-y-3 mb-8 flex-1">
               {benefits.map((b) => (
