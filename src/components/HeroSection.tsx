@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import HifzApplicationDialog from "@/components/HifzApplicationDialog";
 
-// ─── Word-by-word animated headline ───────────────────────────────────────────
+// ─── Line animated headline ────────────────────────────────────────────────────
 function AnimatedLine({
   text,
   className,
@@ -15,21 +15,15 @@ function AnimatedLine({
   className?: string;
   delay?: number;
 }) {
-  const words = text.split(" ");
   return (
-    <span className={className}>
-      {words.map((word, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ delay: delay + i * 0.07, duration: 0.5, ease: "easeOut" }}
-          className="inline-block mr-[0.25em]"
-        >
-          {word}
-        </motion.span>
-      ))}
-    </span>
+    <motion.span
+      className={className ?? ""}
+      initial={{ opacity: 0, y: 24, filter: "blur(10px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={{ delay, duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {text}
+    </motion.span>
   );
 }
 

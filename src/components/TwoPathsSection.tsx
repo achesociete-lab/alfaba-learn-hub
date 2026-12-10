@@ -104,8 +104,7 @@ const TwoPathsSection = () => (
             </ul>
 
             <div className="pt-6 border-t border-white/5">
-              <p className="text-xs text-slate-500 uppercase tracking-widest mb-1">Accès</p>
-              <p className="text-xl font-black text-white mb-4">{price}</p>
+              <p className="text-2xl font-black text-white mb-4">{price}</p>
               <Button
                 asChild
                 className={`w-full bg-gradient-to-r ${gradient} border-0 text-white font-bold h-12 rounded-xl text-base shadow-lg hover:opacity-90 transition-all hover:scale-[1.02]`}
