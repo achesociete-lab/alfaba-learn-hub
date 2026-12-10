@@ -51,7 +51,7 @@ const alphabet = [
 // ─── Outcomes (hover pour écouter) ────────────────────────────────────────────
 const outcomes = [
   { arabic: "بِسْمِ اللَّهِ",          fr: "Au nom d'Allah",           emoji: "📖", color: "from-emerald-900/80 to-teal-900/60 hover:from-emerald-800/80 hover:to-teal-800/60", border: "border-emerald-500/30 hover:border-emerald-400/50" },
-  { arabic: "الحَمْدُ لِلَّهِ",         fr: "Louange à Allah",          emoji: "🙏", color: "from-amber-900/80 to-yellow-900/60 hover:from-amber-800/80 hover:to-yellow-800/60", border: "border-amber-500/30 hover:border-amber-400/50" },
+  { arabic: "الحَمْدُ لِلَّهِ",         fr: "Louange à Allah",          emoji: "✨", color: "from-amber-900/80 to-yellow-900/60 hover:from-amber-800/80 hover:to-yellow-800/60", border: "border-amber-500/30 hover:border-amber-400/50" },
   { arabic: "اللَّهُ أَكْبَرُ",         fr: "Allah est le Plus Grand",  emoji: "✨", color: "from-indigo-900/80 to-purple-900/60 hover:from-indigo-800/80 hover:to-purple-800/60", border: "border-indigo-500/30 hover:border-indigo-400/50" },
 ];
 
