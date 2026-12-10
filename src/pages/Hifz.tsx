@@ -1983,38 +1983,205 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
 }
 
 function UpsellPage() {
-  const navigate = useNavigate();
+  const pillars = [
+    { icon: "📗", color: "from-emerald-600 to-teal-700", badge: "Chaque séance", title: "Sabaq", titleAr: "السَّبَق", desc: "Nouvelles pages mémorisées avec le professeur. Il corrige ta prononciation et valide ta récitation avant d'avancer." },
+    { icon: "📙", color: "from-amber-600 to-orange-700", badge: "Chaque semaine", title: "Manzil", titleAr: "الْمَنْزِل", desc: "Révision des hizb récents sans mushaf pour ancrer la mémorisation. Le filet de sécurité contre l'oubli." },
+    { icon: "📘", color: "from-indigo-600 to-purple-700", badge: "En rotation",   title: "Dhor",   titleAr: "الدَّوْر",   desc: "Révision des anciens hizb en rotation régulière. Ce pilier garantit un Hifd solide à vie." },
+  ];
+
+  const steps = [
+    { n: "01", icon: "📝", title: "Tu candidates", desc: "Remplis le formulaire en 2 minutes. Pas de pré-requis — débutants acceptés." },
+    { n: "02", icon: "💬", title: "On te répond", desc: "Réponse sous 48h. On définit ensemble ton programme et tes disponibilités." },
+    { n: "03", icon: "🕌", title: "Tu commences", desc: "Première séance en visio. 2 séances par semaine minimum. Ton Coran t'attend." },
+  ];
+
   return (
-    <div className="min-h-screen bg-[#fdf8ef]">
+    <div className="min-h-screen bg-slate-950">
       <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-20 text-center">
-        <div className="mx-auto h-20 w-20 rounded-3xl bg-gradient-to-br from-emerald-700 to-amber-700 flex items-center justify-center mb-8 shadow-xl">
-          <Lock className="h-9 w-9 text-white" />
+
+      {/* ── HERO ───────────────────────────────────────────────────── */}
+      <section className="relative pt-28 pb-24 overflow-hidden">
+        <motion.div animate={{ scale:[1,1.14,1], opacity:[0.08,0.16,0.08] }} transition={{ duration:8, repeat:Infinity }}
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <motion.div animate={{ scale:[1,1.2,1], opacity:[0.05,0.1,0.05] }} transition={{ duration:11, repeat:Infinity, delay:3 }}
+          className="absolute bottom-0 right-0 w-[500px] h-[400px] bg-emerald-500/8 rounded-full blur-3xl pointer-events-none" />
+
+        {/* Floating Arabic text */}
+        {["حِفْظ","تِلَاوَة","مُرَاجَعَة"].map((word, i) => (
+          <motion.div key={i} animate={{ y:[0,-(6+i*3),0], opacity:[0.03,0.06,0.03] }}
+            transition={{ duration:8+i*2, repeat:Infinity, ease:"easeInOut", delay:i*1.5 }}
+            style={{ position:"absolute", fontSize:`${100+i*40}px`, top:`${[15,55,30][i]}%`, left:`${[5,78,45][i]}%`, lineHeight:1 }}
+            className="font-arabic text-amber-200 pointer-events-none select-none">{word}</motion.div>
+        ))}
+
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
+
+        <div className="container mx-auto px-4 relative z-10 text-center">
+          {/* Badge */}
+          <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }}
+            className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/25 px-5 py-2 rounded-full mb-8">
+            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+            <span className="text-sm font-semibold text-amber-400">Programme Hifd · Places limitées</span>
+          </motion.div>
+
+          {/* Ayah */}
+          <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.1 }} className="mb-6">
+            <p className="font-arabic text-2xl sm:text-3xl text-amber-300/70 leading-relaxed">
+              «&nbsp;خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ&nbsp;»
+            </p>
+            <p className="text-xs text-slate-500 italic mt-1">
+              « Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne. » — Bukhari
+            </p>
+          </motion.div>
+
+          {/* Headline */}
+          <motion.h1 initial={{ opacity:0, y:28 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2 }}
+            className="text-4xl sm:text-5xl lg:text-7xl font-black text-white leading-[1.07] tracking-tight mb-6 max-w-4xl mx-auto">
+            Mémorise le Coran<br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-orange-400">
+              avec un vrai professeur.
+            </span>
+          </motion.h1>
+
+          <motion.p initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.35 }}
+            className="text-slate-400 text-lg sm:text-xl max-w-xl mx-auto mb-10 leading-relaxed">
+            2 séances par semaine en visio · Programme individuel · Suivi de tes 60 hizb en temps réel.
+          </motion.p>
+
+          {/* CTA */}
+          <motion.div initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} transition={{ delay:0.5, type:"spring" }}>
+            <HifzApplicationDialog
+              triggerClassName="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-base px-12 h-14 rounded-2xl shadow-2xl shadow-amber-500/30 border-0 transition-all hover:scale-105"
+              triggerLabel="Déposer ma candidature →"
+            />
+          </motion.div>
+          <motion.p initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.65 }}
+            className="text-xs text-slate-500 mt-3">Réponse sous 48h · Tarif fixé avec le professeur</motion.p>
         </div>
-        <h1 className="text-4xl font-bold text-emerald-900 mb-3">Hifd al-Qur'ān</h1>
-        <p className="text-base text-amber-800/70 mb-8 max-w-md mx-auto">
-          Le programme de mémorisation guidé est réservé aux abonnés <strong>Hifz</strong> ou <strong>Premium</strong>.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left max-w-md mx-auto mb-10">
-          {[
-            "Programme de mémorisation personnalisé",
-            "Suivi des 60 hizb par type de session",
-            "Réservation de séances avec le professeur",
-            "Programme de mémorisation structuré en 3 piliers",
-            "Évaluations et notes de progression",
-            "Tableau de bord avec graphiques",
-          ].map((f) => (
-            <div key={f} className="flex items-start gap-2.5 p-3 bg-white rounded-xl border border-emerald-100 shadow-sm">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
-              <span className="text-sm text-gray-700">{f}</span>
+      </section>
+
+      {/* ── LES 3 PILIERS ──────────────────────────────────────────── */}
+      <section className="py-20 bg-slate-900">
+        <div className="container mx-auto px-4">
+          <motion.div initial={{ opacity:0, y:12 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}
+            className="text-center mb-14">
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-amber-400 bg-amber-400/10 border border-amber-400/20 px-3 py-1.5 rounded-full mb-4">
+              La méthode classique
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-black text-white mb-3">Les 3 piliers du Hifd</h2>
+            <p className="text-slate-400 max-w-sm mx-auto">La méthode transmise depuis des siècles. Pas d'improvisation — une structure qui fonctionne.</p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {pillars.map(({ icon, color, badge, title, titleAr, desc }, i) => (
+              <motion.div key={title}
+                initial={{ opacity:0, y:30 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}
+                transition={{ delay: i * 0.12, type:"spring", stiffness:180, damping:20 }}
+                className="relative bg-slate-800/60 border border-white/8 rounded-3xl p-7 hover:border-white/15 transition-all group hover:-translate-y-1">
+                <div className={`absolute top-0 left-6 right-6 h-px bg-gradient-to-r ${color} opacity-70 rounded-full`} />
+                <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${color} flex items-center justify-center text-2xl shadow-lg mb-5`}>
+                  {icon}
+                </div>
+                <div className="inline-flex items-center gap-1.5 bg-white/5 border border-white/8 px-3 py-1 rounded-full text-[10px] text-slate-400 font-medium mb-4 uppercase tracking-wide">
+                  {badge}
+                </div>
+                <h3 className="text-xl font-black text-white mb-0.5">{title}</h3>
+                <p className="font-arabic text-amber-400/70 text-base mb-4">{titleAr}</p>
+                <p className="text-slate-400 text-sm leading-relaxed">{desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CE QUI EST INCLUS ──────────────────────────────────────── */}
+      <section className="py-20 bg-slate-950">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            <motion.div initial={{ opacity:0, y:12 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}
+              className="text-center mb-12">
+              <h2 className="text-3xl font-black text-white mb-3">Ce qui est inclus</h2>
+            </motion.div>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {[
+                { icon: "👨‍🏫", text: "Professeur dédié — 2 séances minimum par semaine" },
+                { icon: "🎯", text: "Programme personnalisé selon ton niveau et tes disponibilités" },
+                { icon: "📊", text: "Suivi de tes 60 hizb avec graphiques de progression" },
+                { icon: "⭐", text: "Évaluations après chaque séance (Médiocre → Excellent)" },
+                { icon: "📅", text: "Réservation de créneaux directement depuis ton espace" },
+                { icon: "🔔", text: "Rappels automatiques par email avant chaque séance" },
+                { icon: "📱", text: "Tableau de bord accessible depuis n'importe quel appareil" },
+                { icon: "♾️", text: "Accès illimité tant que le programme est actif" },
+              ].map(({ icon, text }, i) => (
+                <motion.div key={text}
+                  initial={{ opacity:0, x: i%2===0 ? -20 : 20 }}
+                  whileInView={{ opacity:1, x:0 }}
+                  viewport={{ once:true }}
+                  transition={{ delay: i * 0.06 }}
+                  className="flex items-start gap-3 p-4 bg-slate-900/60 border border-white/6 rounded-2xl hover:border-amber-500/20 transition-all">
+                  <span className="text-xl shrink-0">{icon}</span>
+                  <span className="text-sm text-slate-300 leading-relaxed">{text}</span>
+                </motion.div>
+              ))}
             </div>
-          ))}
+          </div>
         </div>
-        <Button size="lg" onClick={() => navigate("/tarifs")} className="bg-gradient-to-r from-emerald-700 to-amber-700 text-white hover:opacity-90 shadow-lg h-12 px-8 text-base">
-          <Crown className="h-5 w-5 mr-2" /> Voir les plans
-        </Button>
-        <p className="text-xs text-amber-800/40 mt-4">Sans engagement · Résiliable à tout moment</p>
-      </div>
+      </section>
+
+      {/* ── COMMENT ÇA MARCHE ──────────────────────────────────────── */}
+      <section className="py-20 bg-slate-900">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <motion.div initial={{ opacity:0, y:12 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}
+            className="text-center mb-12">
+            <h2 className="text-3xl font-black text-white mb-3">Comment ça marche ?</h2>
+            <p className="text-slate-400">3 étapes, et tu commences.</p>
+          </motion.div>
+          <div className="space-y-4">
+            {steps.map(({ n, icon, title, desc }, i) => (
+              <motion.div key={n}
+                initial={{ opacity:0, x:-20 }} whileInView={{ opacity:1, x:0 }} viewport={{ once:true }}
+                transition={{ delay: i * 0.12, type:"spring", stiffness:200, damping:22 }}
+                className="flex items-start gap-5 p-6 bg-slate-800/60 border border-white/8 rounded-3xl hover:border-amber-500/20 transition-all">
+                <span className="text-3xl shrink-0">{icon}</span>
+                <div>
+                  <div className="flex items-center gap-3 mb-1">
+                    <span className="text-xs font-black text-slate-600">{n}</span>
+                    <h3 className="text-base font-black text-white">{title}</h3>
+                  </div>
+                  <p className="text-sm text-slate-400 leading-relaxed">{desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── CTA FINAL ──────────────────────────────────────────────── */}
+      <section className="py-24 bg-slate-950 border-t border-white/5">
+        <div className="container mx-auto px-4 text-center">
+          <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }} viewport={{ once:true }}>
+            <p className="font-arabic text-4xl sm:text-5xl text-amber-300/60 mb-4 leading-relaxed">
+              وَلَقَدْ يَسَّرْنَا الْقُرْآنَ لِلذِّكْرِ
+            </p>
+            <p className="text-slate-500 text-sm italic mb-10">
+              « Nous avons certes facilité le Coran pour la méditation. » — Sourate Al-Qamar (54:17)
+            </p>
+            <h2 className="text-4xl sm:text-5xl font-black text-white mb-4 leading-tight">
+              Commence <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-orange-400">maintenant</span>.
+            </h2>
+            <p className="text-slate-400 mb-10 max-w-sm mx-auto">
+              Places limitées. Chaque place libérée est attribuée rapidement.
+            </p>
+            <HifzApplicationDialog
+              triggerClassName="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-white font-black text-lg px-14 h-16 rounded-2xl shadow-2xl shadow-amber-500/30 border-0 transition-all hover:scale-105"
+              triggerLabel="Déposer ma candidature →"
+            />
+            <p className="text-xs text-slate-600 mt-4">Réponse sous 48h · Tarif fixé avec le professeur · Sans engagement</p>
+          </motion.div>
+        </div>
+      </section>
+
+      <Footer />
     </div>
   );
 }
