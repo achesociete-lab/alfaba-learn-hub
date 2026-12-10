@@ -70,7 +70,7 @@ const TwoPathsSection = () => (
       </motion.div>
 
       <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-        {paths.map(({ icon: Icon, gradient, glow, border, badge, badgeBg, title, arabic, benefits, price, cta, to, note }, i) => (
+        {paths.map(({ icon: Icon, gradient, glow, border, badge, badgeBg, title, arabic, tagline, benefits, price, cta, to, note }, i) => (
           <motion.div
             key={title}
             initial={{ opacity: 0, y: 30 }}
