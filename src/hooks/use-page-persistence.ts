@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 /**
  * usePagePersistence — sauvegarde la dernière page visitée + métadonnées
@@ -86,11 +87,14 @@ const clearState = () => {
 export function usePagePersistence() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const stateRef = useRef<PageState | null>(null);
   const restoredRef = useRef(false);
 
-  // 1) Restauration au premier mount.
+  // 1) Restauration au premier mount — uniquement si l'utilisateur est connecté.
   useEffect(() => {
+    if (authLoading) return;
+    if (!user) return;
     if (restoredRef.current) return;
     restoredRef.current = true;
 
@@ -100,21 +104,16 @@ export function usePagePersistence() {
     const age = Date.now() - (saved.timestamp || 0);
     if (age > MAX_AGE_MS) {
       clearState();
-      // Si on est sur "/", aller au dashboard pour repartir proprement.
-      if (location.pathname === "/") {
-        // ne navigue que si l'utilisateur a explicitement une session.
-        // On laisse le routing normal sinon (Index).
-      }
       return;
     }
     if (!isAllowed(saved.path)) return;
 
-    // Ne restaure que si l'utilisateur n'a pas tapé une URL spécifique.
+    // Ne restaure que si l'utilisateur arrive sur la page d'accueil.
     if (location.pathname === "/" || location.pathname === "") {
       navigate(saved.path, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authLoading, user]);
 
   // 2) Sauvegarde sur chaque changement de route éligible.
   useEffect(() => {
