@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { useIsAdmin } from "@/hooks/use-admin";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,7 +25,9 @@ const Admin = () => {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [pendingCount, setPendingCount] = useState(0);
+  const activeTab = searchParams.get("tab") ?? "overview";
 
   useEffect(() => {
     if (!authLoading && !user) navigate("/auth");
@@ -72,7 +74,7 @@ const Admin = () => {
             <p className="text-muted-foreground">Gérez vos cours, élèves, Nouraniya et revenus.</p>
           </motion.div>
 
-          <Tabs defaultValue="overview" className="space-y-6">
+          <Tabs value={activeTab} onValueChange={v => setSearchParams(p => { p.set("tab", v); p.delete("sub"); return p; })} className="space-y-6">
             <TabsList className="bg-muted flex-wrap h-auto gap-1 p-1">
               <TabsTrigger value="overview" className="flex items-center gap-1.5 text-xs sm:text-sm">
                 <BarChart3 className="h-4 w-4" /> Vue d'ensemble

@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +52,8 @@ const statusBadge = (s: string) => {
 // ─── Composant principal ───────────────────────────────────────────────────────
 
 const AdminNouraniya = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeSub = searchParams.get("sub") ?? "eleves";
   const [groups, setGroups] = useState<Group[]>([]);
   const [students, setStudents] = useState<StudentProfile[]>([]);
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
@@ -107,7 +110,7 @@ const AdminNouraniya = () => {
   if (loading) return <div className="flex justify-center py-12 text-muted-foreground">Chargement…</div>;
 
   return (
-    <Tabs defaultValue="eleves" className="space-y-4">
+    <Tabs value={activeSub} onValueChange={v => setSearchParams(p => { p.set("sub", v); return p; })} className="space-y-4">
       <TabsList className="flex-wrap h-auto gap-1 p-1">
         <TabsTrigger value="eleves" className="flex items-center gap-1.5 text-xs sm:text-sm">
           <UserPlus className="h-4 w-4" /> Élèves
