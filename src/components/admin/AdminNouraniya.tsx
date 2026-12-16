@@ -1425,6 +1425,13 @@ const ProgressionTab = ({ students, lessons, progress, onRefresh }: {
                         {lesson.title_ar && <span className="text-sm font-arabic text-muted-foreground" dir="rtl">{lesson.title_ar}</span>}
                         <Badge variant="outline" className="text-xs">{LESSON_LEVEL_LABELS[lesson.level] ?? lesson.level}</Badge>
                         {prog && <StatusBadgeProgress status={prog.status} />}
+                        {lesson.youtube_url && (
+                          <a href={lesson.youtube_url} target="_blank" rel="noopener noreferrer">
+                            <Badge className="bg-red-500/15 text-red-700 border-red-400/30 text-xs flex items-center gap-1 hover:bg-red-500/25">
+                              <Video className="h-3 w-3" /> ▶ Vidéo
+                            </Badge>
+                          </a>
+                        )}
                       </div>
                       {lesson.description && <p className="text-xs text-muted-foreground mt-0.5">{lesson.description}</p>}
                     </div>
@@ -1529,9 +1536,11 @@ const ProgressionTab = ({ students, lessons, progress, onRefresh }: {
                         {l.title_ar && <span className="text-sm text-muted-foreground" dir="rtl">{l.title_ar}</span>}
                         <Badge variant="outline" className="text-xs">{LESSON_LEVEL_LABELS[l.level] ?? l.level}</Badge>
                         {l.youtube_url && (
-                          <Badge className="bg-red-500/15 text-red-700 border-red-400/30 text-xs flex items-center gap-1">
-                            <Video className="h-3 w-3" /> Vidéo
-                          </Badge>
+                          <a href={l.youtube_url} target="_blank" rel="noopener noreferrer">
+                            <Badge className="bg-red-500/15 text-red-700 border-red-400/30 text-xs flex items-center gap-1 hover:bg-red-500/25 cursor-pointer">
+                              <Video className="h-3 w-3" /> ▶ Voir la vidéo
+                            </Badge>
+                          </a>
                         )}
                       </div>
                       {l.description && <p className="text-xs text-muted-foreground mt-0.5">{l.description}</p>}
