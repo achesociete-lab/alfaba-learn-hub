@@ -711,6 +711,7 @@ export type Database = {
       }
       nouraniya_attendance: {
         Row: {
+          behavior_rating: number | null
           created_at: string | null
           delay_minutes: number | null
           id: string
@@ -721,6 +722,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          behavior_rating?: number | null
           created_at?: string | null
           delay_minutes?: number | null
           id?: string
@@ -730,6 +732,7 @@ export type Database = {
           student_id: string
         }
         Update: {
+          behavior_rating?: number | null
           created_at?: string | null
           delay_minutes?: number | null
           id?: string
@@ -927,6 +930,40 @@ export type Database = {
         }
         Relationships: []
       }
+      nouraniya_lessons: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          level: string
+          order_index: number
+          title: string
+          title_ar: string | null
+          youtube_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          level?: string
+          order_index: number
+          title: string
+          title_ar?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          level?: string
+          order_index?: number
+          title?: string
+          title_ar?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
       nouraniya_messages: {
         Row: {
           content: string
@@ -965,6 +1002,7 @@ export type Database = {
           created_at: string | null
           exercises: Json | null
           group_id: string
+          homework_text: string | null
           id: string
           notes: string | null
           session_date: string
@@ -975,6 +1013,7 @@ export type Database = {
           created_at?: string | null
           exercises?: Json | null
           group_id: string
+          homework_text?: string | null
           id?: string
           notes?: string | null
           session_date: string
@@ -984,6 +1023,7 @@ export type Database = {
           created_at?: string | null
           exercises?: Json | null
           group_id?: string
+          homework_text?: string | null
           id?: string
           notes?: string | null
           session_date?: string
@@ -995,6 +1035,42 @@ export type Database = {
             columns: ["group_id"]
             isOneToOne: false
             referencedRelation: "nouraniya_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nouraniya_student_progress: {
+        Row: {
+          id: string
+          lesson_id: string
+          status: string
+          student_id: string
+          teacher_appreciation: string | null
+          updated_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          lesson_id: string
+          status?: string
+          student_id: string
+          teacher_appreciation?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          lesson_id?: string
+          status?: string
+          student_id?: string
+          teacher_appreciation?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nouraniya_student_progress_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "nouraniya_lessons"
             referencedColumns: ["id"]
           },
         ]
