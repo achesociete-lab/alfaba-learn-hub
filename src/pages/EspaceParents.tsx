@@ -8,14 +8,16 @@ import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, UserCheck, CheckCircle2, XCircle, Clock, Star, MessageSquare, BookOpen } from "lucide-react";
+import { Loader2, UserCheck, CheckCircle2, XCircle, Clock, Star, MessageSquare, BookOpen, TrendingUp, Video, CalendarCheck } from "lucide-react";
 
 interface ChildProfile { user_id: string; first_name: string; last_name: string; level: string; }
-interface AttendanceRecord { id: string; session_id: string; student_id: string; status: "present" | "absent" | "retard"; delay_minutes: number | null; note: string | null; }
-interface Session { id: string; group_id: string; session_date: string; title: string | null; }
+interface AttendanceRecord { id: string; session_id: string; student_id: string; status: "present" | "absent" | "retard"; delay_minutes: number | null; note: string | null; behavior_rating?: number | null; }
+interface Session { id: string; group_id: string; session_date: string; title: string | null; homework_text?: string | null; }
 interface Group { id: string; name: string; level: string; day_of_week: string | null; time_slot: string | null; }
 interface Grade { id: string; evaluation_date: string; category: string; score: number; max_score: number; comment: string | null; }
 interface Message { id: string; content: string; read_at: string | null; created_at: string | null; }
+interface Lesson { id: string; order_index: number; title: string; title_ar: string | null; youtube_url: string | null; description: string | null; }
+interface StudentProgress { lesson_id: string; status: "in_progress" | "completed" | "mastered"; teacher_appreciation: string | null; updated_at: string; }
 
 const CATEGORY_LABELS: Record<string, string> = {
   recitation: "Récitation", ecriture: "Écriture", lecture: "Lecture",
@@ -28,6 +30,9 @@ const EspaceParents = () => {
 
   const [children, setChildren] = useState<ChildProfile[]>([]);
   const [selectedChildId, setSelectedChildId] = useState<string>("");
+  const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
+  const [currentProgress, setCurrentProgress] = useState<StudentProgress | null>(null);
+  const [latestHomework, setLatestHomework] = useState<string | null>(null);
   const [group, setGroup] = useState<Group | null>(null);
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -101,10 +106,14 @@ const EspaceParents = () => {
     const loadChildData = async () => {
       setChildLoading(true);
       setGroup(null);
-      const [attRes, gradesRes, messagesRes] = await Promise.all([
+      setCurrentLesson(null);
+      setCurrentProgress(null);
+      setLatestHomework(null);
+      const [attRes, gradesRes, messagesRes, progressRes] = await Promise.all([
         supabase.from("nouraniya_attendance").select("*").eq("student_id", selectedChildId),
         supabase.from("nouraniya_grades").select("*").eq("student_id", selectedChildId).order("evaluation_date", { ascending: false }),
         supabase.from("nouraniya_messages").select("*").eq("student_id", selectedChildId).order("created_at", { ascending: false }),
+        supabase.from("nouraniya_student_progress" as any).select("*").eq("student_id", selectedChildId).order("updated_at", { ascending: false }),
       ]);
 
       const attData = (attRes.data ?? []) as unknown as AttendanceRecord[];
@@ -112,11 +121,27 @@ const EspaceParents = () => {
       setGrades(gradesRes.data ?? []);
       setMessages(messagesRes.data ?? []);
 
+      // Progression : leçon en cours (priorité in_progress, sinon dernière mise à jour)
+      const progData = (progressRes.data ?? []) as unknown as StudentProgress[];
+      const inProgress = progData.find(p => p.status === "in_progress") ?? progData[0] ?? null;
+      if (inProgress) {
+        setCurrentProgress(inProgress);
+        const { data: lessonData } = await supabase.from("nouraniya_lessons" as any)
+          .select("id, order_index, title, title_ar, youtube_url, description")
+          .eq("id", inProgress.lesson_id).maybeSingle();
+        if (lessonData) setCurrentLesson(lessonData as unknown as Lesson);
+      }
+
       if (attData.length > 0) {
         const sessionIds = [...new Set(attData.map(a => a.session_id))];
         const { data: sessData } = await supabase.from("nouraniya_sessions")
           .select("*").in("id", sessionIds).order("session_date", { ascending: false });
         setSessions(sessData ?? []);
+
+        // Devoir de la semaine : from most recent session with homework_text
+        const latestWithHw = (sessData ?? []).find((s: any) => s.homework_text);
+        if (latestWithHw) setLatestHomework((latestWithHw as any).homework_text);
+
         const groupIds = [...new Set((sessData ?? []).map((s: any) => s.group_id))];
         if (groupIds.length > 0) {
           const { data: grpData } = await supabase.from("nouraniya_groups").select("*").in("id", groupIds);
@@ -229,6 +254,79 @@ const EspaceParents = () => {
                 ))}
               </div>
 
+              {/* Leçon en cours + Devoir */}
+              {(currentLesson || latestHomework) && (
+                <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                  {/* Leçon en cours */}
+                  {currentLesson && (
+                    <Card className="border-primary/30">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-base flex items-center gap-2 text-primary">
+                          <TrendingUp className="h-4 w-4" /> Leçon en cours
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        <div>
+                          <p className="font-semibold text-sm">{currentLesson.title}</p>
+                          {currentLesson.title_ar && (
+                            <p className="text-base font-arabic text-muted-foreground" dir="rtl">{currentLesson.title_ar}</p>
+                          )}
+                          {currentLesson.description && (
+                            <p className="text-xs text-muted-foreground mt-1">{currentLesson.description}</p>
+                          )}
+                          {currentProgress && (
+                            <div className="mt-1.5">
+                              {currentProgress.status === "mastered" && <Badge className="bg-purple-500/15 text-purple-700 border-purple-400/30 text-xs">Maîtrisé ⭐</Badge>}
+                              {currentProgress.status === "completed" && <Badge className="bg-green-500/15 text-green-700 border-green-400/30 text-xs">Terminé ✓</Badge>}
+                              {currentProgress.status === "in_progress" && <Badge className="bg-blue-500/15 text-blue-700 border-blue-400/30 text-xs">En cours</Badge>}
+                            </div>
+                          )}
+                        </div>
+                        {currentProgress?.teacher_appreciation && (
+                          <div className="bg-muted/50 rounded-lg p-2.5">
+                            <p className="text-xs text-muted-foreground mb-0.5">Appréciation du professeur</p>
+                            <p className="text-sm italic">"{currentProgress.teacher_appreciation}"</p>
+                          </div>
+                        )}
+                        {currentLesson.youtube_url && (() => {
+                          const url = currentLesson.youtube_url;
+                          const videoId = url.match(/(?:v=|youtu\.be\/)([^&?/]+)/)?.[1];
+                          return videoId ? (
+                            <div className="rounded-lg overflow-hidden aspect-video">
+                              <iframe
+                                src={`https://www.youtube.com/embed/${videoId}`}
+                                title={currentLesson.title}
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowFullScreen
+                                className="w-full h-full"
+                              />
+                            </div>
+                          ) : (
+                            <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm text-primary hover:underline">
+                              <Video className="h-4 w-4" /> Voir la vidéo
+                            </a>
+                          );
+                        })()}
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Devoir de la semaine */}
+                  {latestHomework && (
+                    <Card className="border-emerald-500/30">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-base flex items-center gap-2 text-emerald-600">
+                          <CalendarCheck className="h-4 w-4" /> Devoir de la semaine
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-sm leading-relaxed whitespace-pre-wrap">{latestHomework}</p>
+                      </CardContent>
+                    </Card>
+                  )}
+                </div>
+              )}
+
               <div className="grid sm:grid-cols-2 gap-6">
                 {/* Historique présences */}
                 <Card>
@@ -246,24 +344,37 @@ const EspaceParents = () => {
                         return dB.localeCompare(dA);
                       }).map(att => {
                         const s = sessionMap[att.session_id];
+                        const rating = att.behavior_rating ?? 0;
                         return (
-                          <div key={att.id} className="flex items-center justify-between py-1.5 border-b last:border-0">
-                            <div>
-                              <p className="text-sm font-medium">{s?.title || "Séance"}</p>
-                              <p className="text-xs text-muted-foreground">
-                                {s ? new Date(s.session_date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "–"}
+                          <div key={att.id} className="py-1.5 border-b last:border-0 space-y-1">
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="text-sm font-medium">{s?.title || "Séance"}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {s ? new Date(s.session_date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "–"}
+                                </p>
+                              </div>
+                              <div className="flex flex-col items-end gap-0.5">
+                                {att.status === "present" && <Badge className="bg-green-500/15 text-green-700 border-green-500/30 text-xs">Présent</Badge>}
+                                {att.status === "retard" && (
+                                  <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-xs">
+                                    Retard{att.delay_minutes ? ` (${att.delay_minutes}min)` : ""}
+                                  </Badge>
+                                )}
+                                {att.status === "absent" && <Badge variant="outline" className="text-red-500 border-red-300 text-xs">Absent</Badge>}
+                              </div>
+                            </div>
+                            {rating > 0 && (
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-muted-foreground">Comportement :</span>
+                                <span className="text-sm text-amber-400">{"★".repeat(rating)}<span className="text-muted-foreground/30">{"★".repeat(5 - rating)}</span></span>
+                              </div>
+                            )}
+                            {att.note && (
+                              <p className="text-xs text-orange-600 bg-orange-50 dark:bg-orange-950/20 rounded px-2 py-1 italic">
+                                📌 {att.note}
                               </p>
-                              {att.note && <p className="text-xs text-muted-foreground italic mt-0.5">{att.note}</p>}
-                            </div>
-                            <div className="flex flex-col items-end gap-0.5">
-                              {att.status === "present" && <Badge className="bg-green-500/15 text-green-700 border-green-500/30 text-xs">Présent</Badge>}
-                              {att.status === "retard" && (
-                                <Badge className="bg-amber-500/15 text-amber-700 border-amber-500/30 text-xs">
-                                  Retard{att.delay_minutes ? ` (${att.delay_minutes}min)` : ""}
-                                </Badge>
-                              )}
-                              {att.status === "absent" && <Badge variant="outline" className="text-red-500 border-red-300 text-xs">Absent</Badge>}
-                            </div>
+                            )}
                           </div>
                         );
                       })}

@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import {
   Users, Plus, Trash2, ClipboardList, Star, MessageSquare,
   Check, X, Clock, Save, ChevronDown, ChevronUp, UserPlus, Send, BookOpenCheck, Loader2,
+  TrendingUp, Video, BookOpen, Edit2,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -24,10 +25,12 @@ interface StudentProfile { user_id: string; first_name: string; last_name: strin
 interface Enrollment { id: string; student_id: string; group_id: string; }
 interface McqQuestion { question: string; display: string; choices: string[]; correct_index: number; explanation: string; }
 interface SessionExercises { letters: string; instructions: string; mcq: McqQuestion[]; dictation_words: string; audio_url: string; }
-interface Session { id: string; group_id: string; session_date: string; title: string | null; notes: string | null; exercises?: SessionExercises | null; }
-interface Attendance { id: string; session_id: string; student_id: string; status: "present" | "absent" | "retard"; delay_minutes: number | null; note: string | null; }
+interface Session { id: string; group_id: string; session_date: string; title: string | null; notes: string | null; exercises?: SessionExercises | null; homework_text?: string | null; }
+interface Attendance { id: string; session_id: string; student_id: string; status: "present" | "absent" | "retard"; delay_minutes: number | null; note: string | null; behavior_rating?: number | null; }
 interface Grade { id: string; student_id: string; group_id: string; evaluation_date: string; category: string; score: number; max_score: number; comment: string | null; }
 interface ParentLink { id: string; parent_user_id: string; child_profile_id: string; }
+interface Lesson { id: string; order_index: number; title: string; title_ar: string | null; youtube_url: string | null; description: string | null; level: string; }
+interface StudentProgress { id: string; student_id: string; lesson_id: string; status: "in_progress" | "completed" | "mastered"; teacher_appreciation: string | null; updated_at: string; }
 
 const LEVELS = ["debutant", "intermediaire", "avance"];
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
@@ -55,10 +58,12 @@ const AdminNouraniya = () => {
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [grades, setGrades] = useState<Grade[]>([]);
   const [parentLinks, setParentLinks] = useState<ParentLink[]>([]);
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [progress, setProgress] = useState<StudentProgress[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
-    const [g, s, ns, e, se, a, gr, pl] = await Promise.all([
+    const [g, s, ns, e, se, a, gr, pl, ls, pr] = await Promise.all([
       supabase.from("nouraniya_groups").select("*").order("name"),
       supabase.from("profiles").select("user_id, first_name, last_name, level").order("last_name"),
       supabase.from("nouraniya_students" as any).select("*").order("last_name"),
@@ -67,6 +72,8 @@ const AdminNouraniya = () => {
       supabase.from("nouraniya_attendance").select("*"),
       supabase.from("nouraniya_grades").select("*").order("evaluation_date", { ascending: false }),
       supabase.from("parent_links").select("*"),
+      supabase.from("nouraniya_lessons" as any).select("*").order("order_index"),
+      supabase.from("nouraniya_student_progress" as any).select("*"),
     ]);
     if (g.data) setGroups(g.data);
 
@@ -90,6 +97,8 @@ const AdminNouraniya = () => {
     if (a.data) setAttendance(a.data as unknown as Attendance[]);
     if (gr.data) setGrades(gr.data);
     if (pl.data) setParentLinks(pl.data);
+    if (ls.data) setLessons(ls.data as unknown as Lesson[]);
+    if (pr.data) setProgress(pr.data as unknown as StudentProgress[]);
     setLoading(false);
   }, []);
 
@@ -115,6 +124,9 @@ const AdminNouraniya = () => {
         <TabsTrigger value="parents" className="flex items-center gap-1.5 text-xs sm:text-sm">
           <MessageSquare className="h-4 w-4" /> Parents
         </TabsTrigger>
+        <TabsTrigger value="progression" className="flex items-center gap-1.5 text-xs sm:text-sm">
+          <TrendingUp className="h-4 w-4" /> Progression
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="eleves">
@@ -131,6 +143,9 @@ const AdminNouraniya = () => {
       </TabsContent>
       <TabsContent value="parents">
         <ParentsTab students={students} parentLinks={parentLinks} onRefresh={load} />
+      </TabsContent>
+      <TabsContent value="progression">
+        <ProgressionTab students={students} lessons={lessons} progress={progress} onRefresh={load} />
       </TabsContent>
     </Tabs>
   );
@@ -523,6 +538,8 @@ const SeancesTab = ({ groups, students, enrollments, sessions, attendance, onRef
   const [showExercises, setShowExercises] = useState(false);
   const [exerciseResults, setExerciseResults] = useState<Record<string, number>>({}); // session_id -> nb completions
   const [exercises, setExercises] = useState<SessionExercises>({ letters: "", instructions: "", mcq: [], dictation_words: "", audio_url: "" });
+  const [homeworkText, setHomeworkText] = useState("");
+  const [hwSaving, setHwSaving] = useState(false);
 
   const emptyMcq = (): McqQuestion => ({ question: "", display: "", choices: ["", "", "", ""], correct_index: 0, explanation: "" });
 
@@ -559,12 +576,13 @@ const SeancesTab = ({ groups, students, enrollments, sessions, attendance, onRef
 
   const getAtt = (studentId: string) => attendance.find(a => a.session_id === selectedSession && a.student_id === studentId);
 
-  const upsertAttendance = async (studentId: string, status: "present" | "absent" | "retard", delayMin?: number, note?: string) => {
+  const upsertAttendance = async (studentId: string, status: "present" | "absent" | "retard", delayMin?: number, note?: string, behaviorRating?: number | null) => {
     if (!selectedSession) return;
     const existing = getAtt(studentId);
-    const payload = { session_id: selectedSession, student_id: studentId, status, delay_minutes: delayMin ?? null, note: note ?? null };
+    const behaviorVal = behaviorRating !== undefined ? behaviorRating : (existing?.behavior_rating ?? null);
+    const payload = { session_id: selectedSession, student_id: studentId, status, delay_minutes: delayMin ?? null, note: note ?? null, behavior_rating: behaviorVal };
     if (existing) {
-      await supabase.from("nouraniya_attendance").update({ status, delay_minutes: delayMin ?? null, note: note ?? null }).eq("id", existing.id);
+      await supabase.from("nouraniya_attendance").update({ status, delay_minutes: delayMin ?? null, note: note ?? null, behavior_rating: behaviorVal }).eq("id", existing.id);
     } else {
       await supabase.from("nouraniya_attendance").insert(payload);
     }
@@ -601,9 +619,19 @@ const SeancesTab = ({ groups, students, enrollments, sessions, attendance, onRef
     } else {
       setExercises({ letters: "", instructions: "", mcq: [], dictation_words: "", audio_url: "" });
     }
+    setHomeworkText(s?.homework_text ?? "");
     const { data } = await supabase.from("nouraniya_exercise_results").select("student_id").eq("session_id", sid);
     setExerciseResults(prev => ({ ...prev, [sid]: data?.length ?? 0 }));
   }, [sessions]);
+
+  const saveHomework = async () => {
+    if (!selectedSession) return;
+    setHwSaving(true);
+    await supabase.from("nouraniya_sessions").update({ homework_text: homeworkText || null } as any).eq("id", selectedSession);
+    toast.success("Devoir enregistré ✓");
+    onRefresh();
+    setHwSaving(false);
+  };
 
   const saveExercises = async () => {
     if (!selectedSession) return;
@@ -710,6 +738,7 @@ const SeancesTab = ({ groups, students, enrollments, sessions, attendance, onRef
               {sessionStudents.map(s => {
                 const att = getAtt(s.user_id);
                 const status = att?.status ?? "absent";
+                const rating = att?.behavior_rating ?? 0;
                 return (
                   <div key={s.user_id} className="border rounded-lg p-2 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
@@ -728,7 +757,19 @@ const SeancesTab = ({ groups, students, enrollments, sessions, attendance, onRef
                         defaultValue={att?.delay_minutes ?? ""} min={1} max={120}
                         onBlur={e => upsertAttendance(s.user_id, "retard", e.target.value ? parseInt(e.target.value) : undefined, att?.note ?? undefined)} />
                     )}
-                    <Input placeholder="Note (optionnelle)" className="h-7 text-xs"
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground shrink-0">Comportement :</span>
+                      <div className="flex gap-0.5">
+                        {[1,2,3,4,5].map(n => (
+                          <button key={n} type="button"
+                            onClick={() => upsertAttendance(s.user_id, status, att?.delay_minutes ?? undefined, att?.note ?? undefined, rating === n ? null : n)}
+                            className={`text-base transition-colors ${n <= rating ? "text-amber-400" : "text-muted-foreground/30 hover:text-amber-300"}`}>
+                            ★
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <Input placeholder="Incident / note (visible aux parents)" className="h-7 text-xs"
                       defaultValue={att?.note ?? ""}
                       onBlur={e => upsertAttendance(s.user_id, status, att?.delay_minutes ?? undefined, e.target.value || undefined)} />
                   </div>
@@ -738,6 +779,30 @@ const SeancesTab = ({ groups, students, enrollments, sessions, attendance, onRef
           </Card>
         )}
       </div>
+
+      {/* Devoir de la semaine (texte visible aux parents) */}
+      {selectedSession && (
+        <Card className="border-emerald-500/30">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2 text-emerald-600">
+              <BookOpen className="h-4 w-4" /> Devoir de la semaine
+              <span className="text-xs font-normal text-muted-foreground">(visible par les parents)</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <Textarea
+              placeholder="ex: Réviser les lettres ب ت ث avec toutes leurs harakat. Lire 3 fois chaque combinaison."
+              rows={2}
+              value={homeworkText}
+              onChange={e => setHomeworkText(e.target.value)}
+            />
+            <Button size="sm" onClick={saveHomework} disabled={hwSaving} className="gap-1">
+              {hwSaving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
+              Enregistrer le devoir
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Panneau exercices e-learning */}
       {selectedSession && (
@@ -1219,6 +1284,270 @@ const ParentsTab = ({ students, parentLinks, onRefresh }: {
           ))}
         </div>
       </div>
+    </div>
+  );
+};
+
+// ─── Onglet Progression ───────────────────────────────────────────────────────
+
+const LESSON_LEVEL_LABELS: Record<string, string> = {
+  debutant: "Lettres", harakat: "Harakat", tanwin: "Tanwin", madd: "Madd", tajwid: "Tajwid",
+};
+
+const StatusBadgeProgress = ({ status }: { status: string }) => {
+  if (status === "mastered") return <Badge className="bg-purple-500/15 text-purple-700 border-purple-400/30 text-xs">Maîtrisé ⭐</Badge>;
+  if (status === "completed") return <Badge className="bg-green-500/15 text-green-700 border-green-400/30 text-xs">Terminé ✓</Badge>;
+  return <Badge className="bg-blue-500/15 text-blue-700 border-blue-400/30 text-xs">En cours</Badge>;
+};
+
+const ProgressionTab = ({ students, lessons, progress, onRefresh }: {
+  students: StudentProfile[]; lessons: Lesson[]; progress: StudentProgress[]; onRefresh: () => void;
+}) => {
+  const [activeTab, setActiveTab] = useState<"lecons" | "suivi">("suivi");
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("");
+  const [saving, setSaving] = useState(false);
+  const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
+  const [lessonForm, setLessonForm] = useState({ title: "", title_ar: "", youtube_url: "", description: "", level: "debutant", order_index: 1 });
+  const [showAddLesson, setShowAddLesson] = useState(false);
+  const [appreciationEdit, setAppreciationEdit] = useState<Record<string, string>>({});
+
+  const studentProgress = progress.filter(p => p.student_id === selectedStudentId);
+  const getProgress = (lessonId: string) => studentProgress.find(p => p.lesson_id === lessonId);
+
+  const upsertProgress = async (lessonId: string, status: StudentProgress["status"], appreciation?: string) => {
+    setSaving(true);
+    const existing = getProgress(lessonId);
+    const appVal = appreciation !== undefined ? appreciation : (existing?.teacher_appreciation ?? null);
+    if (existing) {
+      await supabase.from("nouraniya_student_progress" as any).update({ status, teacher_appreciation: appVal || null, updated_at: new Date().toISOString() }).eq("id", existing.id);
+    } else {
+      await supabase.from("nouraniya_student_progress" as any).insert({ student_id: selectedStudentId, lesson_id: lessonId, status, teacher_appreciation: appVal || null });
+    }
+    onRefresh();
+    setSaving(false);
+  };
+
+  const saveAppreciation = async (lessonId: string) => {
+    const existing = getProgress(lessonId);
+    const status = existing?.status ?? "in_progress";
+    await upsertProgress(lessonId, status, appreciationEdit[lessonId] ?? "");
+    toast.success("Appréciation enregistrée ✓");
+  };
+
+  const saveLesson = async () => {
+    if (!lessonForm.title.trim()) { toast.error("Titre requis"); return; }
+    setSaving(true);
+    if (editingLesson) {
+      await supabase.from("nouraniya_lessons" as any).update({
+        title: lessonForm.title, title_ar: lessonForm.title_ar || null,
+        youtube_url: lessonForm.youtube_url || null, description: lessonForm.description || null,
+        level: lessonForm.level, order_index: lessonForm.order_index,
+      }).eq("id", editingLesson.id);
+      toast.success("Leçon modifiée ✓");
+      setEditingLesson(null);
+    } else {
+      await supabase.from("nouraniya_lessons" as any).insert({
+        title: lessonForm.title, title_ar: lessonForm.title_ar || null,
+        youtube_url: lessonForm.youtube_url || null, description: lessonForm.description || null,
+        level: lessonForm.level, order_index: lessonForm.order_index,
+      });
+      toast.success("Leçon ajoutée ✓");
+      setShowAddLesson(false);
+    }
+    setLessonForm({ title: "", title_ar: "", youtube_url: "", description: "", level: "debutant", order_index: lessons.length + 1 });
+    onRefresh();
+    setSaving(false);
+  };
+
+  const deleteLesson = async (id: string) => {
+    if (!confirm("Supprimer cette leçon ? La progression des élèves sur cette leçon sera également supprimée.")) return;
+    await supabase.from("nouraniya_lessons" as any).delete().eq("id", id);
+    toast.success("Leçon supprimée");
+    onRefresh();
+  };
+
+  const startEdit = (l: Lesson) => {
+    setEditingLesson(l);
+    setLessonForm({ title: l.title, title_ar: l.title_ar ?? "", youtube_url: l.youtube_url ?? "", description: l.description ?? "", level: l.level, order_index: l.order_index });
+    setShowAddLesson(false);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2 border-b pb-2">
+        <Button size="sm" variant={activeTab === "suivi" ? "default" : "ghost"} onClick={() => setActiveTab("suivi")}>
+          <TrendingUp className="h-3.5 w-3.5 mr-1" /> Suivi élèves
+        </Button>
+        <Button size="sm" variant={activeTab === "lecons" ? "default" : "ghost"} onClick={() => setActiveTab("lecons")}>
+          <Video className="h-3.5 w-3.5 mr-1" /> Catalogue leçons
+        </Button>
+      </div>
+
+      {/* ── Suivi élèves ── */}
+      {activeTab === "suivi" && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <Select value={selectedStudentId} onValueChange={v => { setSelectedStudentId(v); setAppreciationEdit({}); }}>
+              <SelectTrigger className="w-56"><SelectValue placeholder="Choisir un élève…" /></SelectTrigger>
+              <SelectContent>
+                {students.map(s => <SelectItem key={s.user_id} value={s.user_id}>{s.first_name} {s.last_name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            {selectedStudentId && (
+              <span className="text-sm text-muted-foreground">
+                {studentProgress.length} leçon{studentProgress.length > 1 ? "s" : ""} enregistrée{studentProgress.length > 1 ? "s" : ""}
+              </span>
+            )}
+          </div>
+
+          {!selectedStudentId && (
+            <p className="text-sm text-muted-foreground">Sélectionnez un élève pour voir et gérer sa progression.</p>
+          )}
+
+          {selectedStudentId && lessons.length === 0 && (
+            <p className="text-sm text-muted-foreground">Aucune leçon dans le catalogue. Ajoutez-en dans l'onglet "Catalogue leçons".</p>
+          )}
+
+          {selectedStudentId && lessons.map((lesson) => {
+            const prog = getProgress(lesson.id);
+            const appKey = lesson.id;
+            const appValue = appreciationEdit[appKey] !== undefined ? appreciationEdit[appKey] : (prog?.teacher_appreciation ?? "");
+            return (
+              <Card key={lesson.id} className={`transition-all ${prog ? "border-primary/30" : ""}`}>
+                <CardContent className="p-3 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-medium">{lesson.title}</span>
+                        {lesson.title_ar && <span className="text-sm font-arabic text-muted-foreground" dir="rtl">{lesson.title_ar}</span>}
+                        <Badge variant="outline" className="text-xs">{LESSON_LEVEL_LABELS[lesson.level] ?? lesson.level}</Badge>
+                        {prog && <StatusBadgeProgress status={prog.status} />}
+                      </div>
+                      {lesson.description && <p className="text-xs text-muted-foreground mt-0.5">{lesson.description}</p>}
+                    </div>
+                    <div className="flex gap-1 shrink-0">
+                      {(["in_progress", "completed", "mastered"] as const).map(st => (
+                        <Button key={st} size="sm" variant={prog?.status === st ? "default" : "outline"}
+                          className={`h-7 px-2 text-xs ${prog?.status === st && st === "mastered" ? "bg-purple-600" : prog?.status === st && st === "completed" ? "bg-green-600" : prog?.status === st ? "bg-blue-600" : ""}`}
+                          disabled={saving}
+                          onClick={() => upsertProgress(lesson.id, st)}>
+                          {st === "in_progress" ? "En cours" : st === "completed" ? "Terminé" : "Maîtrisé ⭐"}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 items-end">
+                    <div className="flex-1">
+                      <Input
+                        placeholder="Appréciation de l'enseignant (visible aux parents)…"
+                        className="h-7 text-xs"
+                        value={appValue}
+                        onChange={e => setAppreciationEdit(prev => ({ ...prev, [appKey]: e.target.value }))}
+                        onKeyDown={e => { if (e.key === "Enter") saveAppreciation(lesson.id); }}
+                      />
+                    </div>
+                    {(appreciationEdit[appKey] !== undefined && appreciationEdit[appKey] !== (prog?.teacher_appreciation ?? "")) && (
+                      <Button size="sm" variant="outline" className="h-7 px-2 shrink-0" onClick={() => saveAppreciation(lesson.id)} disabled={saving}>
+                        <Save className="h-3 w-3" />
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* ── Catalogue leçons ── */}
+      {activeTab === "lecons" && (
+        <div className="space-y-4">
+          <div className="flex justify-end">
+            <Button size="sm" onClick={() => { setShowAddLesson(!showAddLesson); setEditingLesson(null); setLessonForm({ title: "", title_ar: "", youtube_url: "", description: "", level: "debutant", order_index: lessons.length + 1 }); }}>
+              <Plus className="h-4 w-4 mr-1" /> Ajouter une leçon
+            </Button>
+          </div>
+
+          {(showAddLesson || editingLesson) && (
+            <Card className="border-primary/30">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">{editingLesson ? "Modifier la leçon" : "Nouvelle leçon"}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label>Titre (français) *</Label>
+                    <Input placeholder="ex: Leçon 1 — La lettre Alif" value={lessonForm.title} onChange={e => setLessonForm(f => ({ ...f, title: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Titre arabe</Label>
+                    <Input dir="rtl" placeholder="الحرف ألف" value={lessonForm.title_ar} onChange={e => setLessonForm(f => ({ ...f, title_ar: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>URL YouTube</Label>
+                    <Input placeholder="https://www.youtube.com/watch?v=…" value={lessonForm.youtube_url} onChange={e => setLessonForm(f => ({ ...f, youtube_url: e.target.value }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Niveau</Label>
+                    <Select value={lessonForm.level} onValueChange={v => setLessonForm(f => ({ ...f, level: v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(LESSON_LEVEL_LABELS).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Numéro d'ordre</Label>
+                    <Input type="number" min={1} value={lessonForm.order_index} onChange={e => setLessonForm(f => ({ ...f, order_index: parseInt(e.target.value) || 1 }))} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Description</Label>
+                    <Input placeholder="Brève description" value={lessonForm.description} onChange={e => setLessonForm(f => ({ ...f, description: e.target.value }))} />
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={saveLesson} disabled={saving}><Save className="h-4 w-4 mr-1" /> {editingLesson ? "Modifier" : "Ajouter"}</Button>
+                  <Button size="sm" variant="outline" onClick={() => { setEditingLesson(null); setShowAddLesson(false); }}>Annuler</Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <div className="space-y-2">
+            {lessons.length === 0 && <p className="text-sm text-muted-foreground">Aucune leçon dans le catalogue.</p>}
+            {lessons.map(l => (
+              <Card key={l.id}>
+                <CardContent className="p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs text-muted-foreground font-mono">#{l.order_index}</span>
+                        <span className="text-sm font-medium">{l.title}</span>
+                        {l.title_ar && <span className="text-sm text-muted-foreground" dir="rtl">{l.title_ar}</span>}
+                        <Badge variant="outline" className="text-xs">{LESSON_LEVEL_LABELS[l.level] ?? l.level}</Badge>
+                        {l.youtube_url && (
+                          <Badge className="bg-red-500/15 text-red-700 border-red-400/30 text-xs flex items-center gap-1">
+                            <Video className="h-3 w-3" /> Vidéo
+                          </Badge>
+                        )}
+                      </div>
+                      {l.description && <p className="text-xs text-muted-foreground mt-0.5">{l.description}</p>}
+                    </div>
+                    <div className="flex gap-1 shrink-0">
+                      <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => startEdit(l)}>
+                        <Edit2 className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => deleteLesson(l.id)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
