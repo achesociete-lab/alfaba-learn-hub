@@ -26,7 +26,7 @@ const publicNavLinks = [
   { to: "/", label: "Accueil" },
   { to: "/niveau-1", label: "Niveau 1" },
   { to: "/niveau-2", label: "Niveau 2" },
-  { to: "/coran", label: "Coran" },
+  { to: "/hifz", label: "📖 Hifd" },
 ];
 
 const getAuthNavLinks = (level: string | null, typeEleve: string | null, hasHifzAccess = false, hasFamilleAccess = false, isAdmin = false, isParent = false, isNouraniyaStudent = false) => {
@@ -43,7 +43,6 @@ const getAuthNavLinks = (level: string | null, typeEleve: string | null, hasHifz
   ];
 
   if (isAdmin) {
-    // L'admin voit les deux niveaux pour pouvoir tester la vue élève
     links.push({ to: "/niveau-1", label: "Niveau 1" });
     links.push({ to: "/niveau-2", label: "Niveau 2" });
   } else if (level === "niveau_1") {
@@ -52,15 +51,11 @@ const getAuthNavLinks = (level: string | null, typeEleve: string | null, hasHifz
     links.push({ to: "/niveau-2", label: "Niveau 2" });
   }
 
-  links.push({ to: "/coran", label: "Coran" });
   links.push({ to: "/hifz", label: "📖 Hifd" });
-  links.push({ to: "/conversation", label: "🎙️ مساعد المعلم" });
-  links.push({ to: "/tuteur", label: "🎓 مساري" });
-  links.push({ to: "/dessins-animes", label: "📺 رسوم متحركة" });
-  if (hasFamilleAccess) links.push({ to: "/famille", label: "👨‍👩‍👧‍👦 Ma famille" });
+
+  // Liens spécifiques selon le type d'élève
   if (isNouraniyaStudent) links.push({ to: "/exercices-nouraniya", label: "✏️ Exercices" });
   if (isParent) links.push({ to: "/parents", label: "👨‍👧 Espace Parents" });
-  links.push({ to: "/dashboard", label: "Espace Élève" });
 
   return links;
 };

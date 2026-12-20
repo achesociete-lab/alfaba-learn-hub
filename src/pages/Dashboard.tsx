@@ -280,11 +280,8 @@ const Dashboard = () => {
           {/* Quick actions */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5">
             <ActionCard to="/exercices" icon={<Brain className="h-5 w-5 text-white" />} label="Exercices" sub="QCM & dictées" color="gradient-emerald" delay={0.2} />
-            <ActionCard to="/tuteur" icon={<Star className="h-5 w-5 text-white" />} label="مساري" sub="Tuteur personnalisé" color="bg-purple-500" locked={!isPremium} delay={0.25} />
-            <ActionCard to="/conversation" icon={<MessageSquare className="h-5 w-5 text-white" />} label="مساعد المعلم" sub="Conversation IA" color="bg-blue-500" locked={!hasLessonAccess} delay={0.3} />
-            <ActionCard to="/dessins-animes" icon={<Tv className="h-5 w-5 text-white" />} label="رسوم متحركة" sub="Cartoons arabes" color="bg-orange-500" locked={!hasLessonAccess} delay={0.35} />
-            {isHifz && <ActionCard to="/hifz" icon={<BookMarked className="h-5 w-5 text-white" />} label="Hifd al-Qur'ān" sub="Mémorisation" color="bg-amber-500" delay={0.4} />}
-            <ActionCard to="/tarifs" icon={<Trophy className="h-5 w-5 text-white" />} label="Mon abonnement" sub="Voir les formules" color="bg-emerald-600" delay={0.45} />
+            <ActionCard to="/hifz" icon={<BookMarked className="h-5 w-5 text-white" />} label="Hifd al-Qur'ān" sub="Mémorisation" color="bg-amber-500" delay={0.25} />
+            <ActionCard to="/tarifs" icon={<Trophy className="h-5 w-5 text-white" />} label="Mon abonnement" sub="Voir les formules" color="bg-emerald-600" delay={0.3} />
           </div>
 
           {/* Daily challenge */}
