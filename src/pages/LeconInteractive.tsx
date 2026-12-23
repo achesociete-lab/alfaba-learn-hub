@@ -8,14 +8,15 @@ import { useLessonProgress } from "@/hooks/use-lesson-progress";
 
 // ─── Noms arabes complets avec harakats (TTS correct) ────────────────────────
 
+// Sukun sur toutes les consonnes finales → TTS s'arrête sans ajouter de voyelle
 const ARABIC_NAMES: Record<string, string> = {
-  "ا": "أَلِف",  "ب": "بَاء",  "ت": "تَاء",  "ث": "ثَاء",
-  "ج": "جِيم",  "ح": "حَاء",  "خ": "خَاء",  "د": "دَال",
-  "ذ": "ذَال",  "ر": "رَاء",  "ز": "زَايْ", "س": "سِين",
-  "ش": "شِين",  "ص": "صَاد",  "ض": "ضَاد",  "ط": "طَاء",
-  "ظ": "ظَاء",  "ع": "عَيْن", "غ": "غَيْن", "ف": "فَاء",
-  "ق": "قَاف",  "ك": "كَاف",  "ل": "لَام",  "م": "مِيم",
-  "ن": "نُون",  "ه": "هَاء",  "و": "وَاو",  "ي": "يَاء",
+  "ا": "أَلِفْ", "ب": "بَاءْ", "ت": "تَاءْ", "ث": "ثَاءْ",
+  "ج": "جِيمْ", "ح": "حَاءْ", "خ": "خَاءْ", "د": "دَالْ",
+  "ذ": "ذَالْ", "ر": "رَاءْ", "ز": "زَايْ", "س": "سِينْ",
+  "ش": "شِينْ", "ص": "صَادْ", "ض": "ضَادْ", "ط": "طَاءْ",
+  "ظ": "ظَاءْ", "ع": "عَيْنْ","غ": "غَيْنْ","ف": "فَاءْ",
+  "ق": "قَافْ", "ك": "كَافْ", "ل": "لَامْ", "م": "مِيمْ",
+  "ن": "نُونْ", "ه": "هَاءْ", "و": "وَاوْ", "ي": "يَاءْ",
 };
 
 // ─── TTS ─────────────────────────────────────────────────────────────────────
@@ -111,14 +112,55 @@ const slide = (dir: 1 | -1) => ({
   transition: { type: "spring" as const, stiffness: 300, damping: 28 },
 });
 
+// Détecte les séquences de lettres arabes séparées par des espaces (ex: "ا د ذ ر ز و")
+const ARABIC_LETTER_SEQ = /(?:^|(?<=[:،.]\s*))([؀-ۿ](?: [؀-ۿ])+)(?=\s*[.،\n]|$)/g;
+
+function LetterChips({ seq }: { seq: string }) {
+  const letters = seq.trim().split(" ").filter(Boolean);
+  return (
+    <div className="flex flex-wrap justify-center gap-3 my-4">
+      {letters.map((l, i) => (
+        <motion.button
+          key={i}
+          initial={{ scale: 0, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: i * 0.08, type: "spring", stiffness: 260, damping: 18 }}
+          onClick={() => speak(l)}
+          className="flex flex-col items-center justify-center w-14 h-14 rounded-2xl bg-emerald-50 border-2 border-emerald-200 hover:border-emerald-400 hover:bg-emerald-100 transition-all group cursor-pointer"
+        >
+          <span className="font-arabic text-3xl text-emerald-700 leading-none" dir="rtl">{l}</span>
+          <Volume2 className="h-2.5 w-2.5 text-emerald-400 mt-1 opacity-0 group-hover:opacity-100 transition-opacity" />
+        </motion.button>
+      ))}
+    </div>
+  );
+}
+
 function formatContent(text: string) {
-  return text.split("\n\n").map((para, pi) => (
-    <p key={pi} className="text-gray-600 text-sm leading-relaxed mb-3 last:mb-0">
-      {para.split(/\*\*(.+?)\*\*/).map((chunk, ci) =>
-        ci % 2 === 1 ? <strong key={ci} className="text-gray-900 font-semibold">{chunk}</strong> : chunk
-      )}
-    </p>
-  ));
+  // Cherche les séquences de lettres arabes seules (ا د ذ ر ز و)
+  const arabicSeqRegex = /([؀-ۿ](?: [؀-ۿ])+)/g;
+  return text.split("\n\n").map((para, pi) => {
+    if (arabicSeqRegex.test(para)) {
+      arabicSeqRegex.lastIndex = 0;
+      const parts: React.ReactNode[] = [];
+      let last = 0;
+      let match: RegExpExecArray | null;
+      while ((match = arabicSeqRegex.exec(para)) !== null) {
+        if (match.index > last) parts.push(<span key={`t${last}`} className="text-gray-600 text-sm leading-relaxed">{para.slice(last, match.index)}</span>);
+        parts.push(<LetterChips key={`lc${match.index}`} seq={match[1]} />);
+        last = match.index + match[0].length;
+      }
+      if (last < para.length) parts.push(<span key={`t${last}`} className="text-gray-600 text-sm leading-relaxed">{para.slice(last)}</span>);
+      return <p key={pi} className="text-sm leading-relaxed mb-3 last:mb-0">{parts}</p>;
+    }
+    return (
+      <p key={pi} className="text-gray-600 text-sm leading-relaxed mb-3 last:mb-0">
+        {para.split(/\*\*(.+?)\*\*/).map((chunk, ci) =>
+          ci % 2 === 1 ? <strong key={ci} className="text-gray-900 font-semibold">{chunk}</strong> : chunk
+        )}
+      </p>
+    );
+  });
 }
 
 function letterFontSize(text: string) {
