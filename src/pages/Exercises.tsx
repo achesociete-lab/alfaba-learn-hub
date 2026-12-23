@@ -24,6 +24,7 @@ type Level = "niveau_1" | "niveau_2";
 // ─── Niveau 1 Progressive Lessons ───
 function Niveau1Lessons({ maxLessons, onLessonChange }: { maxLessons: number; onLessonChange: (lesson: Lesson | null) => void }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedLessonId, setSelectedLessonId] = usePersistentState<number | null>(
     userScopedKey(user?.id, "n1:selectedLessonId"),
