@@ -158,30 +158,32 @@ const Exercises = () => {
     : "Niveau 2 — Grammaire & dictée avancée";
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gray-50">
       {!isLessonOpen && <Navbar />}
       <main className={isLessonOpen ? "" : "pt-24 pb-16"}>
         {!isLessonOpen && (
           <div className="container mx-auto px-4 max-w-3xl">
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8 text-center">
-              <h1 className="text-3xl font-bold text-foreground mb-2">{pageTitle}</h1>
-              <p className="text-muted-foreground">
-                {level === "niveau_1"
-                  ? "L'alphabet arabe lettre par lettre"
-                  : "Grammaire, compréhension & dictée avancée"}
-              </p>
-              {isFreePlan && !user && (
-                <p className="text-sm text-muted-foreground mt-2">
-                  🔒 Inscris-toi gratuitement pour continuer ton apprentissage →{" "}
-                  <Link to="/auth" className="underline font-medium text-primary">S'inscrire</Link>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
+              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                <p className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-1">
+                  {level === "niveau_1" ? "Niveau 1" : "Niveau 2"}
                 </p>
-              )}
-              {isFreePlan && user && (
-                <p className="text-sm text-destructive mt-2">
-                  🔒 Plan Découverte — Accès aux {maxLessons} premières leçons.{" "}
-                  <Link to="/tarifs" className="underline font-medium">Passer au plan Essentiel</Link>
+                <h1 className="text-2xl font-black text-gray-900 mb-1">{pageTitle}</h1>
+                <p className="text-gray-400 text-sm">
+                  {level === "niveau_1" ? "QCM et dictées · Une leçon à la fois" : "Grammaire, compréhension & dictée avancée"}
                 </p>
-              )}
+                {isFreePlan && !user && (
+                  <p className="text-sm text-gray-500 mt-3 bg-gray-50 rounded-xl px-4 py-2">
+                    🔒 <Link to="/auth" className="font-semibold text-emerald-600 hover:underline">Inscris-toi gratuitement</Link> pour continuer
+                  </p>
+                )}
+                {isFreePlan && user && (
+                  <p className="text-sm text-orange-600 mt-3 bg-orange-50 rounded-xl px-4 py-2">
+                    🔒 Plan Découverte — {maxLessons} leçons.{" "}
+                    <Link to="/tarifs" className="font-semibold underline">Passer à Essentiel →</Link>
+                  </p>
+                )}
+              </div>
             </motion.div>
           </div>
         )}
@@ -192,10 +194,10 @@ const Exercises = () => {
             : hasLessonAccess
               ? <Niveau2Lessons onLessonChange={setCurrentN2Lesson} />
               : (
-                <div className="container mx-auto px-4 max-w-3xl text-center py-16 space-y-4">
-                  <p className="text-lg font-semibold text-foreground">🔒 Niveau 2 — Plan Essentiel requis</p>
-                  <p className="text-sm text-muted-foreground">Le Niveau 2 est accessible avec les plans Essentiel, Premium et Famille.</p>
-                  <Link to="/tarifs" className="inline-block mt-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition">
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm text-center py-16 px-6 space-y-4">
+                  <p className="text-lg font-black text-gray-900">🔒 Niveau 2 — Plan Essentiel requis</p>
+                  <p className="text-sm text-gray-400">Accessible avec les plans Essentiel, Premium et Famille.</p>
+                  <Link to="/tarifs" className="inline-flex items-center gap-2 mt-2 px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-500 transition">
                     Voir les plans →
                   </Link>
                 </div>
