@@ -305,13 +305,14 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -16, scale: 0.98 }}
           transition={{ type: "spring", stiffness: 260, damping: 24 }}
-          className="rounded-2xl border border-border bg-card overflow-hidden relative"
+          className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden relative"
         >
           {/* Question */}
-          <div className="px-6 pt-6 pb-4">
-            <p className="text-xl font-bold text-foreground leading-snug">{q.question}</p>
+          <div className="px-6 pt-6 pb-4 border-b border-gray-50">
+            <p className="text-xs font-bold text-emerald-600 uppercase tracking-wide mb-1">Question {current + 1} / {activeList.length}</p>
+            <p className="text-lg font-black text-gray-900 leading-snug">{q.question}</p>
             {isMulti && (
-              <p className="text-xs text-primary mt-1.5 font-medium">Sélectionne toutes les bonnes réponses</p>
+              <p className="text-xs text-blue-600 mt-1.5 font-medium">Sélectionne toutes les bonnes réponses</p>
             )}
           </div>
 
@@ -340,7 +341,7 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
             <div className="grid grid-cols-2 gap-2.5">
               {q.options.map((opt, idx) => {
                 const isArabic = /[؀-ۿ]/.test(opt);
-                let cls = "border-2 border-border bg-background hover:border-primary/40 hover:bg-primary/5 text-foreground";
+                let cls = "border-2 border-gray-100 bg-white hover:border-emerald-300 hover:bg-emerald-50 text-gray-900 shadow-sm hover:shadow-md";
                 let icon = null;
                 if (isMulti) {
                   const isCorrect = correctIndexes!.includes(idx);
@@ -362,7 +363,7 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
                     whileTap={!isAnswered ? { scale: 0.96 } : {}}
                     animate={selected === idx && idx === q.correctIndex ? { scale: [1, 1.06, 1] } : {}}
                     transition={{ duration: 0.25 }}
-                    className={`flex items-center justify-between gap-2 p-4 rounded-xl transition-all font-medium text-left ${cls} ${isArabic ? "font-arabic text-2xl flex-row-reverse" : "text-base"}`}
+                    className={`flex items-center justify-between gap-2 p-4 rounded-2xl transition-all font-medium text-left ${cls} ${isArabic ? "font-arabic text-3xl flex-row-reverse py-5" : "text-base"}`}
                   >
                     <span>{opt}</span>
                     {icon}
@@ -384,7 +385,7 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mx-5 mb-5 p-4 rounded-xl bg-muted border border-border text-sm text-muted-foreground leading-relaxed"
+              className="mx-5 mb-5 p-4 rounded-2xl bg-amber-50 border border-amber-100 text-sm text-amber-800 leading-relaxed"
             >
               💡 {q.explanation}
             </motion.div>
@@ -393,13 +394,13 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
       </AnimatePresence>
 
       {isAnswered && (
-        <div className="flex justify-end">
-          <Button onClick={next}
-            className="gap-2 gradient-emerald border-0 text-primary-foreground h-11 px-6 rounded-xl font-semibold">
-            {current + 1 >= activeList.length ? "Voir le résultat" : "Suivant"}
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex justify-end">
+          <button onClick={next}
+            className="gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black h-12 px-8 rounded-2xl transition-all hover:shadow-lg hover:shadow-emerald-100 flex items-center">
+            {current + 1 >= activeList.length ? "Voir le résultat 🎉" : "Suivant"}
+            <ArrowRight className="h-4 w-4 ml-1" />
+          </button>
+        </motion.div>
       )}
     </div>
   );
@@ -577,7 +578,7 @@ function DictationTab({ lesson, onAllCorrect }: { lesson: Lesson; onAllCorrect: 
         <Button variant={mode === "keyboard" ? "default" : "outline"} size="sm" onClick={() => setMode("keyboard")} className="gap-1.5 text-xs"><PenTool className="h-3.5 w-3.5" /> Écriture</Button>
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={`${current}-${mode}`} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="p-6 rounded-xl border border-border bg-card">
+        <motion.div key={`${current}-${mode}`} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} className="p-6 rounded-2xl border border-gray-100 bg-white shadow-sm">
           <p className="text-center text-muted-foreground mb-2 text-sm">Écoutez et {mode === "qcm" ? "choisissez" : "écrivez"} le bon mot :</p>
           {/* Bouton audio — waveform */}
           <div className="flex flex-col items-center gap-3 mb-6">
@@ -627,19 +628,31 @@ function DictationTab({ lesson, onAllCorrect }: { lesson: Lesson; onAllCorrect: 
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 {d.options.map((opt, idx) => {
-                  let cls = "border border-border bg-background hover:bg-muted";
-                  if (selected !== null) { if (idx === d.correctIndex) cls = "border-primary bg-primary/10 text-primary"; else if (idx === selected) cls = "border-destructive bg-destructive/10 text-destructive"; }
+                  let cls = "border-2 border-gray-100 bg-white hover:border-emerald-300 hover:bg-emerald-50 shadow-sm hover:shadow-md text-gray-900";
+                  if (selected !== null) {
+                    if (idx === d.correctIndex) cls = "border-2 border-emerald-500 bg-emerald-50 text-emerald-700 shadow-md";
+                    else if (idx === selected) cls = "border-2 border-red-400 bg-red-50 text-red-600";
+                  }
                   return (
-                    <button key={idx} onClick={() => handleSelect(idx)} disabled={selected !== null} className={`p-4 rounded-lg font-arabic text-2xl transition-all ${cls}`}>
+                    <motion.button
+                      key={idx}
+                      onClick={() => handleSelect(idx)}
+                      disabled={selected !== null}
+                      whileHover={selected === null ? { y: -2, scale: 1.02 } : {}}
+                      whileTap={selected === null ? { scale: 0.95 } : {}}
+                      animate={selected === idx && idx === d.correctIndex ? { scale: [1, 1.08, 1] } : {}}
+                      className={`p-5 rounded-2xl font-arabic text-4xl transition-all flex flex-col items-center gap-1 ${cls}`}
+                      dir="rtl"
+                    >
                       {opt}
-                      {selected !== null && idx === d.correctIndex && <CheckCircle className="h-4 w-4 inline ml-2" />}
-                      {selected !== null && idx === selected && idx !== d.correctIndex && <XCircle className="h-4 w-4 inline ml-2" />}
-                    </button>
+                      {selected !== null && idx === d.correctIndex && <CheckCircle className="h-4 w-4 text-emerald-600" />}
+                      {selected !== null && idx === selected && idx !== d.correctIndex && <XCircle className="h-4 w-4 text-red-500" />}
+                    </motion.button>
                   );
                 })}
               </div>
               {selected !== null && selected !== d.correctIndex && (
-                <p className="text-xs text-center text-muted-foreground">Translitération : <span className="font-medium text-foreground">{d.transliteration}</span></p>
+                <p className="text-xs text-center text-gray-400 bg-gray-50 rounded-xl py-2">Translitération : <span className="font-semibold text-gray-700">{d.transliteration}</span></p>
               )}
             </div>
           ) : (

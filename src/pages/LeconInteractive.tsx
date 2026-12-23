@@ -6,12 +6,26 @@ import Navbar from "@/components/Navbar";
 import { niveau1Lessons, type LetterInfo, type LetterFormRow, type LessonExample } from "@/data/niveau1-lessons";
 import { useLessonProgress } from "@/hooks/use-lesson-progress";
 
+// ─── Noms arabes complets avec harakats (TTS correct) ────────────────────────
+
+const ARABIC_NAMES: Record<string, string> = {
+  "ا": "أَلِف",  "ب": "بَاء",  "ت": "تَاء",  "ث": "ثَاء",
+  "ج": "جِيم",  "ح": "حَاء",  "خ": "خَاء",  "د": "دَال",
+  "ذ": "ذَال",  "ر": "رَاء",  "ز": "زَيْن", "س": "سِين",
+  "ش": "شِين",  "ص": "صَاد",  "ض": "ضَاد",  "ط": "طَاء",
+  "ظ": "ظَاء",  "ع": "عَيْن", "غ": "غَيْن", "ف": "فَاء",
+  "ق": "قَاف",  "ك": "كَاف",  "ل": "لَام",  "م": "مِيم",
+  "ن": "نُون",  "ه": "هَاء",  "و": "وَاو",  "ي": "يَاء",
+};
+
 // ─── TTS ─────────────────────────────────────────────────────────────────────
 
 const speak = (text: string, lang = "ar-SA") => {
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(text);
+  // Pour une lettre unique → parler son nom arabe complet (évite "Zine" etc.)
+  const toSpeak = ARABIC_NAMES[text] ?? text;
+  const utt = new SpeechSynthesisUtterance(toSpeak);
   utt.lang = lang;
   utt.rate = 0.65;
   window.speechSynthesis.speak(utt);
@@ -159,47 +173,89 @@ function StepText({ step, onNext, onPrev }: { step: Extract<Step, { type: "text"
 
 function StepLetter({ step, onNext, onPrev, allLetters, isLast }: { step: Extract<Step, { type: "letter" }>; onNext: () => void; onPrev: () => void; allLetters: LetterInfo[]; isLast: boolean }) {
   const [speaking, setSpeaking] = useState(false);
+  const [tapped, setTapped] = useState(false);
   const idx = allLetters.findIndex(l => l.letter === step.letter.letter);
 
-  const handleSpeak = () => {
+  // Auto-speak à l'arrivée sur la lettre
+  useEffect(() => {
+    setTapped(false);
     setSpeaking(true);
     speak(step.letter.letter);
-    setTimeout(() => setSpeaking(false), 1500);
+    const t = setTimeout(() => setSpeaking(false), 2000);
+    return () => clearTimeout(t);
+  }, [step.letter.letter]);
+
+  const handleSpeak = () => {
+    setTapped(true);
+    setSpeaking(true);
+    speak(step.letter.letter);
+    setTimeout(() => setSpeaking(false), 2000);
   };
 
   return (
     <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="bg-gradient-to-b from-emerald-50 to-white px-8 pt-10 pb-6 text-center border-b border-gray-100">
-        <motion.span
-          key={step.letter.letter}
-          initial={{ scale: 0.3, opacity: 0, rotate: -8 }}
-          animate={{ scale: 1, opacity: 1, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 240, damping: 18 }}
-          className="block font-arabic text-[120px] leading-none text-emerald-600 cursor-pointer select-none"
-          dir="rtl"
-          onClick={handleSpeak}
-        >
-          {step.letter.letter}
-        </motion.span>
-        <button onClick={handleSpeak} className={`mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all ${speaking ? "bg-emerald-500 text-white" : "bg-white border border-emerald-200 text-emerald-600 hover:bg-emerald-50"}`}>
-          <Volume2 className="h-4 w-4" /> {speaking ? "En cours…" : "Écouter"}
-        </button>
+        {/* Lettre avec ring pulsant et tap hint */}
+        <div className="relative inline-flex items-center justify-center mb-2">
+          {/* Ring pulsant */}
+          {!tapped && (
+            <motion.div
+              className="absolute inset-0 rounded-full border-2 border-emerald-400"
+              animate={{ scale: [1, 1.4, 1.4], opacity: [0.6, 0, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeOut" }}
+            />
+          )}
+          <motion.span
+            key={step.letter.letter}
+            initial={{ scale: 0.2, opacity: 0, rotate: -12 }}
+            animate={{ scale: 1, opacity: 1, rotate: 0 }}
+            transition={{ type: "spring", stiffness: 260, damping: 16 }}
+            whileTap={{ scale: 0.88 }}
+            className="block font-arabic text-[120px] leading-none text-emerald-600 cursor-pointer select-none relative z-10"
+            dir="rtl"
+            onClick={handleSpeak}
+          >
+            {step.letter.letter}
+          </motion.span>
+        </div>
+
+        {/* Waveform audio indicator */}
+        <div className="flex items-center justify-center gap-2 mt-1">
+          {speaking ? (
+            <div className="flex items-end gap-0.5 h-6">
+              {[0.5,1,0.7,1.3,0.6,1.1,0.4].map((h, i) => (
+                <motion.div key={i}
+                  className="w-1 bg-emerald-500 rounded-full"
+                  animate={{ scaleY: [h, 1.4, h] }}
+                  transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.07 }}
+                  style={{ height: `${h * 16}px`, transformOrigin: "bottom" }}
+                />
+              ))}
+            </div>
+          ) : (
+            <button onClick={handleSpeak} className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-white border border-emerald-200 text-emerald-600 hover:bg-emerald-50 transition-all">
+              <Volume2 className="h-3.5 w-3.5" /> Réécouter
+            </button>
+          )}
+        </div>
       </div>
+
       <div className="px-6 py-5">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <p className="text-xs text-gray-400 uppercase tracking-wide">Nom</p>
+            <p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Nom</p>
             <p className="text-2xl font-black text-gray-900">{step.letter.name}</p>
+            <p className="text-sm font-arabic text-emerald-500 mt-0.5" dir="rtl">{ARABIC_NAMES[step.letter.letter] ?? ""}</p>
           </div>
-          <div className="text-right">
-            <p className="text-xs text-gray-400 uppercase tracking-wide">Son</p>
-            <p className="text-sm font-semibold text-gray-700 max-w-[180px]">{step.letter.sound}</p>
+          <div className="text-right bg-gray-50 rounded-2xl px-4 py-3">
+            <p className="text-xs text-gray-400 uppercase tracking-wide mb-0.5">Son</p>
+            <p className="text-sm font-semibold text-gray-700 max-w-[160px]">{step.letter.sound}</p>
           </div>
         </div>
         {/* Dots */}
         <div className="flex justify-center gap-1 py-1 flex-wrap max-h-8 overflow-hidden">
           {allLetters.map((_, i) => (
-            <div key={i} className={`rounded-full transition-all ${i === idx ? "w-5 h-2 bg-emerald-500" : i < idx ? "w-2 h-2 bg-emerald-200" : "w-2 h-2 bg-gray-200"}`} />
+            <div key={i} className={`rounded-full transition-all duration-300 ${i === idx ? "w-5 h-2 bg-emerald-500" : i < idx ? "w-2 h-2 bg-emerald-200" : "w-2 h-2 bg-gray-200"}`} />
           ))}
         </div>
       </div>
@@ -264,10 +320,18 @@ function StepForms({ step, onNext, onPrev }: { step: Extract<Step, { type: "form
 
 function StepExample({ step, onNext, onPrev, isLast }: { step: Extract<Step, { type: "example" }>; onNext: () => void; onPrev: () => void; isLast: boolean }) {
   const [speaking, setSpeaking] = useState(false);
+
+  useEffect(() => {
+    setSpeaking(true);
+    speak(step.example.arabic);
+    const t = setTimeout(() => setSpeaking(false), 2500);
+    return () => clearTimeout(t);
+  }, [step.example.arabic]);
+
   const handleSpeak = () => {
     setSpeaking(true);
     speak(step.example.arabic);
-    setTimeout(() => setSpeaking(false), 2000);
+    setTimeout(() => setSpeaking(false), 2500);
   };
   const size = letterFontSize(step.example.arabic);
   return (
@@ -294,9 +358,24 @@ function StepExample({ step, onNext, onPrev, isLast }: { step: Extract<Step, { t
         {step.example.meaning && (
           <p className="text-base text-gray-700 font-semibold">{step.example.meaning}</p>
         )}
-        <button onClick={handleSpeak} className={`mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all ${speaking ? "bg-blue-500 text-white" : "bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100"}`}>
-          <Volume2 className="h-4 w-4" /> {speaking ? "En cours…" : "Écouter"}
-        </button>
+        <div className="flex items-center justify-center gap-2 mt-5">
+          {speaking ? (
+            <div className="flex items-end gap-0.5 h-7">
+              {[0.5,1,0.7,1.3,0.6,1.1,0.4,0.9,0.6].map((h, i) => (
+                <motion.div key={i}
+                  className="w-1 bg-blue-400 rounded-full"
+                  animate={{ scaleY: [h, 1.5, h] }}
+                  transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.06 }}
+                  style={{ height: `${h * 18}px`, transformOrigin: "bottom" }}
+                />
+              ))}
+            </div>
+          ) : (
+            <button onClick={handleSpeak} className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-sm font-semibold bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 transition-all">
+              <Volume2 className="h-4 w-4" /> Réécouter
+            </button>
+          )}
+        </div>
         {step.tip && step.exIdx === 1 && (
           <div className="flex items-start gap-2 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3 mt-5 text-sm text-amber-800 text-left">
             <Lightbulb className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
