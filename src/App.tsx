@@ -47,6 +47,7 @@ const EspaceParents = lazy(() => import("./pages/EspaceParents.tsx"));
 const ParentActiver = lazy(() => import("./pages/ParentActiver.tsx"));
 const ParentsRejoindre = lazy(() => import("./pages/ParentsRejoindre.tsx"));
 const ExercicesNouraniya = lazy(() => import("./pages/ExercicesNouraniya.tsx"));
+const LeconInteractive = lazy(() => import("./pages/LeconInteractive.tsx"));
 
 const PageLoader = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
@@ -92,6 +93,7 @@ const App = () => (
 
               {/* Public course pages */}
               <Route path="/niveau-1" element={<Niveau1 />} />
+              <Route path="/niveau-1/lecon/:id" element={<LeconInteractive />} />
               <Route path="/niveau-2" element={<Niveau2 />} />
               <Route path="/exercices" element={<Exercises />} />
               <Route path="/parents/activer" element={<ParentActiver />} />

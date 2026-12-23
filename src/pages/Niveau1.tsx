@@ -259,7 +259,7 @@ const Niveau1 = () => {
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
               <Button asChild size="lg"
                 className="bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-500 hover:to-yellow-400 text-slate-950 font-black h-14 px-10 rounded-2xl border-0 shadow-xl shadow-amber-500/30 text-base">
-                <Link to="/exercices?lesson=1">
+                <Link to="/niveau-1/lecon/1">
                   Commencer la leçon 1 <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
@@ -420,7 +420,7 @@ const Niveau1 = () => {
                 const linkTarget = isPaywalled
                   ? (user ? "/tarifs" : "/auth")
                   : isProgressLocked ? "#"
-                  : `/exercices?lesson=${lesson.id}`;
+                  : `/niveau-1/lecon/${lesson.id}`;
 
                 const isChapter2First = lesson.id > 12 && (i === 0 || lessons[i - 1].id <= 12);
                 const isMilestoneNode = MILESTONE_INDICES.has(i);

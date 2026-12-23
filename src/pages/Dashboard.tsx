@@ -223,7 +223,7 @@ const Dashboard = () => {
   const nextLessonNum = allDone ? null :
     Array.from({ length: totalLessons }, (_, i) => i + 1).find(n => !completed.includes(n)) ?? null;
   const nextLessonLink = nextLessonNum
-    ? (isN1 ? `/exercices?lesson=${nextLessonNum}` : `/exercices?lesson=${nextLessonNum}&level=niveau_2`)
+    ? (isN1 ? `/niveau-1/lecon/${nextLessonNum}` : `/exercices?lesson=${nextLessonNum}&level=niveau_2`)
     : null;
 
   useEffect(() => { if (!authLoading && !user) navigate("/auth"); }, [user, authLoading, navigate]);
