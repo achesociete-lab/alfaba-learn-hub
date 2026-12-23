@@ -213,19 +213,20 @@ function StepText({ step, onNext, onPrev }: { step: Extract<Step, { type: "text"
   );
 }
 
-function StepLetter({ step, onNext, onPrev, allLetters, isLast }: { step: Extract<Step, { type: "letter" }>; onNext: () => void; onPrev: () => void; allLetters: LetterInfo[]; isLast: boolean }) {
+function StepLetter({ step, onNext, onPrev, allLetters, isLast, hasInteracted }: { step: Extract<Step, { type: "letter" }>; onNext: () => void; onPrev: () => void; allLetters: LetterInfo[]; isLast: boolean; hasInteracted: boolean }) {
   const [speaking, setSpeaking] = useState(false);
   const [tapped, setTapped] = useState(false);
   const idx = allLetters.findIndex(l => l.letter === step.letter.letter);
 
-  // Auto-speak à l'arrivée sur la lettre
+  // Auto-speak seulement si l'utilisateur a déjà cliqué au moins une fois
   useEffect(() => {
     setTapped(false);
+    if (!hasInteracted) return;
     setSpeaking(true);
     speak(step.letter.letter);
     const t = setTimeout(() => setSpeaking(false), 2000);
     return () => clearTimeout(t);
-  }, [step.letter.letter]);
+  }, [step.letter.letter, hasInteracted]);
 
   const handleSpeak = () => {
     setTapped(true);
@@ -360,15 +361,16 @@ function StepForms({ step, onNext, onPrev }: { step: Extract<Step, { type: "form
   );
 }
 
-function StepExample({ step, onNext, onPrev, isLast }: { step: Extract<Step, { type: "example" }>; onNext: () => void; onPrev: () => void; isLast: boolean }) {
+function StepExample({ step, onNext, onPrev, isLast, hasInteracted }: { step: Extract<Step, { type: "example" }>; onNext: () => void; onPrev: () => void; isLast: boolean; hasInteracted: boolean }) {
   const [speaking, setSpeaking] = useState(false);
 
   useEffect(() => {
+    if (!hasInteracted) return;
     setSpeaking(true);
     speak(step.example.arabic);
     const t = setTimeout(() => setSpeaking(false), 2500);
     return () => clearTimeout(t);
-  }, [step.example.arabic]);
+  }, [step.example.arabic, hasInteracted]);
 
   const handleSpeak = () => {
     setSpeaking(true);
@@ -519,13 +521,14 @@ export default function LeconInteractive() {
 
   const [stepIdx, setStepIdx] = useState(0);
   const [dir, setDir] = useState<1 | -1>(1);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const goNext = useCallback(() => {
-    if (stepIdx < steps.length - 1) { setDir(1); setStepIdx(i => i + 1); }
+    if (stepIdx < steps.length - 1) { setDir(1); setStepIdx(i => i + 1); setHasInteracted(true); }
   }, [stepIdx, steps.length]);
 
   const goPrev = useCallback(() => {
-    if (stepIdx > 0) { setDir(-1); setStepIdx(i => i - 1); }
+    if (stepIdx > 0) { setDir(-1); setStepIdx(i => i - 1); setHasInteracted(true); }
   }, [stepIdx]);
 
   useEffect(() => {
@@ -584,11 +587,12 @@ export default function LeconInteractive() {
                 <StepLetter
                   step={step} onNext={goNext} onPrev={goPrev}
                   allLetters={allLetters}
+                  hasInteracted={hasInteracted}
                   isLast={stepIdx === steps.findIndex(s => s.type === "letter" && allLetters.findIndex(l => l.letter === (s as any).letter.letter) === allLetters.length - 1)}
                 />
               )}
               {step.type === "forms"   && <StepForms step={step} onNext={goNext} onPrev={goPrev} />}
-              {step.type === "example" && <StepExample step={step} onNext={goNext} onPrev={goPrev} isLast={step.exIdx === step.exTotal && stepIdx === steps.length - 2} />}
+              {step.type === "example" && <StepExample step={step} onNext={goNext} onPrev={goPrev} hasInteracted={hasInteracted} isLast={step.exIdx === step.exTotal && stepIdx === steps.length - 2} />}
               {step.type === "family"  && <StepFamily step={step} onNext={goNext} onPrev={goPrev} isLast={step.familyIdx === FAMILIES.length - 1} />}
               {step.type === "done"    && <StepDone lessonId={lessonId} totalExamples={totalExamples} isCompleted={isCompleted} />}
             </motion.div>

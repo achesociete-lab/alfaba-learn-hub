@@ -59,11 +59,7 @@ function HeroDemo() {
     setTimeout(() => setSpeaking(false), 1800);
   };
 
-  useEffect(() => {
-    // Auto-speak the initial letter
-    const t = setTimeout(() => { setSpeaking(true); speakLetter("ب"); setTimeout(() => setSpeaking(false), 1800); }, 1200);
-    return () => clearTimeout(t);
-  }, []);
+  // Pas d'auto-speak sur la page d'accueil — l'utilisateur clique quand il veut
 
   return (
     <div className="bg-white rounded-3xl shadow-2xl shadow-gray-200/80 border border-gray-100 p-6 max-w-sm mx-auto">
