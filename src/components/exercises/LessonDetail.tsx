@@ -221,20 +221,19 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
     const passed = pct >= 80;
     const isPerfect = score === activeList.length;
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted/30 overflow-hidden text-center">
-        {/* Score circle */}
-        <div className={`py-8 px-6 ${passed ? "bg-gradient-to-b from-emerald-500/10 to-transparent" : "bg-gradient-to-b from-amber-500/10 to-transparent"}`}>
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 240, damping: 20 }}
+        className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-center">
+
+        <div className={`py-8 px-6 ${passed ? "bg-gradient-to-b from-emerald-50 to-white" : "bg-gradient-to-b from-amber-50 to-white"}`}>
           <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.1 }}
             className="relative inline-flex items-center justify-center">
             <svg className="w-28 h-28 -rotate-90">
-              <circle cx="56" cy="56" r="48" stroke="hsl(var(--border))" strokeWidth="8" fill="none" />
+              <circle cx="56" cy="56" r="48" stroke="#f1f5f9" strokeWidth="8" fill="none" />
               <motion.circle cx="56" cy="56" r="48"
-                stroke={passed ? "hsl(var(--primary))" : "hsl(var(--secondary))"}
-                strokeWidth="8" fill="none"
-                strokeLinecap="round"
+                stroke={passed ? "#10b981" : "#f59e0b"}
+                strokeWidth="8" fill="none" strokeLinecap="round"
                 strokeDasharray={`${2 * Math.PI * 48}`}
                 initial={{ strokeDashoffset: 2 * Math.PI * 48 }}
                 animate={{ strokeDashoffset: 2 * Math.PI * 48 * (1 - pct / 100) }}
@@ -242,41 +241,49 @@ function QCMTab({ lesson, onAllCorrect, onSwitchToDictation }: { lesson: Lesson;
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-black text-foreground">{pct}%</span>
-              <span className="text-xs text-muted-foreground">score</span>
+              <span className="text-3xl font-black text-gray-900">{pct}%</span>
+              <span className="text-xs text-gray-400">score</span>
             </div>
           </motion.div>
         </div>
 
-        <div className="p-6 space-y-3">
+        <div className="p-6 space-y-4">
           <motion.h3 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-            className="text-2xl font-black text-foreground">
+            className="text-2xl font-black text-gray-900">
             {isPerfect ? "Parfait ! 🎉" : passed ? "Très bien ! 👏" : "Continue ! 💪"}
           </motion.h3>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-            className="text-muted-foreground">
+            className="text-gray-500">
             {score} bonne{score > 1 ? "s" : ""} réponse{score > 1 ? "s" : ""} sur {activeList.length}
-            {!passed && <span className="block text-sm mt-1 text-amber-500">Il faut 80% pour passer à la suite.</span>}
+            {!passed && <span className="block text-sm mt-1 text-amber-600 bg-amber-50 rounded-xl px-3 py-1.5 mt-2">Il faut 80% pour passer à la dictée.</span>}
           </motion.p>
-        {wrongAnswers.length > 0 && (
-          <div className="text-left mt-4 space-y-2">
-            <h4 className="text-sm font-semibold text-foreground">❌ Questions ratées :</h4>
-            {wrongAnswers.map((wa, i) => (
-              <div key={i} className="p-3 rounded-lg bg-destructive/5 border border-destructive/10 text-sm">
-                <p className="font-medium text-foreground">{wa.question}</p>
-                <p className="text-destructive">Ta réponse : {wa.userAnswer}</p>
-                <p className="text-primary">Bonne réponse : {wa.correctAnswer}</p>
-              </div>
-            ))}
-          </div>
-        )}
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <Button onClick={reset} variant="outline" className="gap-2"><RotateCcw className="h-4 w-4" /> Tout recommencer</Button>
-          {!passed && wrongAnswers.length > 0 && (
-            <Button onClick={retryWrong} className="gap-2"><RotateCcw className="h-4 w-4" /> Rejouer les erreurs ({wrongAnswers.length})</Button>
+          {wrongAnswers.length > 0 && (
+            <div className="text-left space-y-2">
+              <h4 className="text-sm font-bold text-gray-700">❌ À revoir :</h4>
+              {wrongAnswers.map((wa, i) => (
+                <div key={i} className="p-3 rounded-2xl bg-red-50 border border-red-100 text-sm">
+                  <p className="font-medium text-gray-800">{wa.question}</p>
+                  <p className="text-red-500 mt-1">Ta réponse : {wa.userAnswer}</p>
+                  <p className="text-emerald-600 font-semibold">Bonne réponse : {wa.correctAnswer}</p>
+                </div>
+              ))}
+            </div>
           )}
-          {passed && onSwitchToDictation && <Button onClick={onSwitchToDictation} className="gap-2"><PenTool className="h-4 w-4" /> Passer à la Dictée</Button>}
-        </div>
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <button onClick={reset} className="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-2xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all">
+              <RotateCcw className="h-4 w-4" /> Recommencer
+            </button>
+            {!passed && wrongAnswers.length > 0 && (
+              <button onClick={retryWrong} className="flex items-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-white rounded-2xl text-sm font-bold transition-all">
+                <RotateCcw className="h-4 w-4" /> Rejouer les erreurs ({wrongAnswers.length})
+              </button>
+            )}
+            {passed && onSwitchToDictation && (
+              <button onClick={onSwitchToDictation} className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl text-sm font-black transition-all shadow-sm">
+                <PenTool className="h-4 w-4" /> Passer à la Dictée →
+              </button>
+            )}
+          </div>
         </div>
       </motion.div>
     );
@@ -507,18 +514,17 @@ function DictationTab({ lesson, onAllCorrect }: { lesson: Lesson; onAllCorrect: 
     const passed = pct >= 80;
     const isPerfect = score === shuffledList.length;
     return (
-      <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-        transition={{ type: "spring", stiffness: 200, damping: 20 }}
-        className="rounded-3xl border border-border bg-gradient-to-br from-card to-muted/30 overflow-hidden text-center">
-        {/* Score circle */}
-        <div className={`py-8 px-6 ${passed ? "bg-gradient-to-b from-emerald-500/10 to-transparent" : "bg-gradient-to-b from-amber-500/10 to-transparent"}`}>
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 240, damping: 20 }}
+        className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden text-center">
+        <div className={`py-8 px-6 ${passed ? "bg-gradient-to-b from-emerald-50 to-white" : "bg-gradient-to-b from-amber-50 to-white"}`}>
           <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", stiffness: 180, damping: 14, delay: 0.1 }}
             className="relative inline-flex items-center justify-center">
             <svg className="w-28 h-28 -rotate-90">
-              <circle cx="56" cy="56" r="48" stroke="hsl(var(--border))" strokeWidth="8" fill="none" />
+              <circle cx="56" cy="56" r="48" stroke="#f1f5f9" strokeWidth="8" fill="none" />
               <motion.circle cx="56" cy="56" r="48"
-                stroke={passed ? "hsl(var(--primary))" : "hsl(var(--secondary))"}
+                stroke={passed ? "#10b981" : "#f59e0b"}
                 strokeWidth="8" fill="none" strokeLinecap="round"
                 strokeDasharray={`${2 * Math.PI * 48}`}
                 initial={{ strokeDashoffset: 2 * Math.PI * 48 }}
@@ -527,41 +533,40 @@ function DictationTab({ lesson, onAllCorrect }: { lesson: Lesson; onAllCorrect: 
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-black text-foreground">{pct}%</span>
-              <span className="text-xs text-muted-foreground">score</span>
+              <span className="text-3xl font-black text-gray-900">{pct}%</span>
+              <span className="text-xs text-gray-400">score</span>
             </div>
           </motion.div>
         </div>
-        <div className="p-6 space-y-3">
+        <div className="p-6 space-y-4">
           <motion.h3 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
-            className="text-2xl font-black text-foreground">
+            className="text-2xl font-black text-gray-900">
             {isPerfect ? "Parfait ! 🎉" : passed ? "Excellent ! 👏" : "Continue ! 💪"}
           </motion.h3>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
-            className="text-muted-foreground">
-            {score} mot{score > 1 ? "s" : ""} correct{score > 1 ? "s" : ""} sur {shuffledList.length}
-            {!passed && <span className="block text-sm mt-1 text-amber-500">Il faut 80% pour valider la dictée.</span>}
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="text-gray-500">
+            {score} mot{score > 1 ? "s" : ""} sur {shuffledList.length}
+            {!passed && <span className="block text-sm mt-2 text-amber-600 bg-amber-50 rounded-xl px-3 py-1.5">Il faut 80% pour valider.</span>}
           </motion.p>
           {wrongAnswers.length > 0 && (
             <div className="text-left space-y-2">
-              <h4 className="text-sm font-semibold text-foreground">❌ Mots ratés :</h4>
+              <h4 className="text-sm font-bold text-gray-700">❌ À revoir :</h4>
               {wrongAnswers.map((wa, i) => (
-                <div key={i} className="p-3 rounded-xl bg-destructive/5 border border-destructive/10 text-sm flex items-center justify-between gap-3">
+                <div key={i} className="p-3 rounded-2xl bg-red-50 border border-red-100 text-sm flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs text-muted-foreground mb-0.5">Ta réponse :</p>
-                    <span className="font-arabic text-xl text-destructive">{wa.userAnswer || "—"}</span>
+                    <p className="text-xs text-gray-400 mb-0.5">Ta réponse :</p>
+                    <span className="font-arabic text-2xl text-red-500">{wa.userAnswer || "—"}</span>
                   </div>
                   <div className="text-right">
-                    <p className="text-xs text-muted-foreground mb-0.5">Bonne réponse :</p>
-                    <span className="font-arabic text-xl text-primary">{wa.correctAnswer}</span>
+                    <p className="text-xs text-gray-400 mb-0.5">Bonne réponse :</p>
+                    <span className="font-arabic text-2xl text-emerald-600 font-bold">{wa.correctAnswer}</span>
                   </div>
                 </div>
               ))}
             </div>
           )}
-          <Button onClick={reset} className="gap-2 gradient-emerald border-0 text-primary-foreground h-11 px-6 rounded-xl">
+          <button onClick={reset} className="flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-2xl transition-all mx-auto">
             <RotateCcw className="h-4 w-4" /> Recommencer
-          </Button>
+          </button>
         </div>
       </motion.div>
     );
@@ -723,91 +728,156 @@ const LessonDetail = ({ lesson: rawLesson, onBack, onComplete, nextLessonId, onN
     setActiveTab(tab);
   };
 
+  // Phase steps pour le stepper visuel
+  const phases = [
+    { key: "lesson",    label: "Leçon",    icon: <BookOpen className="h-4 w-4" />,  done: theoryCompleted },
+    { key: "exercises", label: "Exercices", icon: <Brain className="h-4 w-4" />,     done: exercisesCompleted },
+    { key: "dictation", label: "Dictée",    icon: <PenTool className="h-4 w-4" />,  done: dictationCompleted },
+  ];
+  const activePhaseIdx = phases.findIndex(p => p.key === activeTab);
+
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center gap-3 p-4 rounded-2xl bg-gradient-to-r from-card to-muted/30 border border-border">
-        <Button variant="ghost" size="sm" onClick={onBack} className="gap-1.5 shrink-0 h-9 px-3 rounded-xl">
-          <ArrowLeft className="h-4 w-4" />
-          <span className="hidden sm:inline text-xs">Retour</span>
-        </Button>
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <span className="text-2xl shrink-0">{lesson.icon}</span>
-          <div className="min-w-0">
-            <h2 className="text-sm font-black text-foreground truncate">
-              Leçon {lesson.id} · {lesson.title}
-            </h2>
-            <p className="text-xs text-muted-foreground truncate">{lesson.subtitle}</p>
-          </div>
-        </div>
-        <div className="shrink-0 text-right">
-          <span className="text-xs font-bold text-primary">{completedSteps}/3</span>
-          <p className="text-[10px] text-muted-foreground">étapes</p>
-        </div>
-      </div>
 
-      <div className="space-y-1">
-        <Progress value={Math.round((completedSteps / 3) * 100)} className="h-2.5 rounded-full" />
-        <div className="flex justify-between text-[10px] text-muted-foreground px-0.5">
-          {["Leçon", "Exercices", "Dictée"].map((s, i) => (
-            <span key={s} className={i < completedSteps ? "text-primary font-semibold" : ""}>{s}</span>
+      {/* ── Header AlifBee ── */}
+      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+        <div className="flex items-center gap-3">
+          <button onClick={onBack} className="flex items-center gap-1.5 text-gray-400 hover:text-gray-600 transition-colors text-sm font-medium shrink-0">
+            <ArrowLeft className="h-4 w-4" />
+            <span className="hidden sm:inline">Retour</span>
+          </button>
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <span className="text-2xl shrink-0">{lesson.icon}</span>
+            <div className="min-w-0">
+              <h2 className="text-sm font-black text-gray-900 truncate">Leçon {lesson.id} · {lesson.title}</h2>
+              <p className="text-xs text-gray-400 truncate">{lesson.subtitle}</p>
+            </div>
+          </div>
+          {isAdmin && !allDone && (
+            <button onClick={adminSkip} className="text-xs text-gray-300 hover:text-gray-500 border border-dashed border-gray-200 rounded-lg px-2 py-1">⚡</button>
+          )}
+        </div>
+
+        {/* Stepper visuel */}
+        <div className="flex items-center mt-4 gap-1">
+          {phases.map((phase, i) => (
+            <div key={phase.key} className="flex items-center flex-1">
+              <button
+                onClick={() => handleTabChange(phase.key)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all w-full justify-center ${
+                  activeTab === phase.key
+                    ? "bg-emerald-500 text-white shadow-sm"
+                    : phase.done
+                    ? "bg-emerald-100 text-emerald-700"
+                    : "bg-gray-100 text-gray-400"
+                }`}
+              >
+                {phase.done ? <CheckCircle className="h-3.5 w-3.5" /> : phase.icon}
+                <span className="hidden sm:inline">{phase.label}</span>
+                {phase.done && <span className="hidden sm:inline text-[10px]">✓</span>}
+              </button>
+              {i < phases.length - 1 && (
+                <div className={`h-0.5 w-3 mx-0.5 rounded-full flex-shrink-0 ${i < activePhaseIdx ? "bg-emerald-400" : "bg-gray-200"}`} />
+              )}
+            </div>
           ))}
         </div>
       </div>
-      {isAdmin && !allDone && <Button variant="outline" size="sm" onClick={adminSkip} className="text-xs text-muted-foreground border-dashed">⚡ Passer [admin]</Button>}
 
-      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <TabsList className="bg-muted w-full grid grid-cols-3">
-          <TabsTrigger value="lesson" className="gap-1.5 text-xs sm:text-sm"><BookOpen className="h-4 w-4" /> Leçon {theoryCompleted && <CheckCircle className="h-3 w-3 text-primary" />}</TabsTrigger>
-          <TabsTrigger value="exercises" className="gap-1.5 text-xs sm:text-sm" disabled={!isAdmin && !theoryCompleted}><Brain className="h-4 w-4" /> Exercices {exercisesCompleted && <CheckCircle className="h-3 w-3 text-primary" />}</TabsTrigger>
-          <TabsTrigger value="dictation" className="gap-1.5 text-xs sm:text-sm" disabled={!isAdmin && (!theoryCompleted || !exercisesCompleted)}><PenTool className="h-4 w-4" /> Dictée {dictationCompleted && <CheckCircle className="h-3 w-3 text-primary" />}</TabsTrigger>
-        </TabsList>
+      {/* ── Contenu de la phase active ── */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2 }}
+        >
+          {activeTab === "lesson" && (
+            !theoryCompleted
+              ? lesson.id === 1
+                ? <Lesson1Screens onComplete={() => { setTheoryCompleted(true); setActiveTab("exercises"); }} />
+                : <LessonScreens lesson={lesson} onComplete={() => { setTheoryCompleted(true); setActiveTab("exercises"); }} />
+              : (
+                <div className="bg-white rounded-2xl border border-emerald-100 p-8 text-center shadow-sm space-y-4">
+                  <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
+                    <CheckCircle className="h-8 w-8 text-emerald-600" />
+                  </div>
+                  <h3 className="text-xl font-black text-gray-900">Leçon lue ✅</h3>
+                  <p className="text-gray-400 text-sm">Place aux exercices pour tester tes connaissances.</p>
+                  <button onClick={() => setActiveTab("exercises")} className="inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-2xl transition-all">
+                    <Brain className="h-4 w-4" /> Faire les exercices
+                  </button>
+                </div>
+              )
+          )}
 
-        <TabsContent value="lesson">
-          {!theoryCompleted
-            ? lesson.id === 1
-              ? <Lesson1Screens onComplete={() => { setTheoryCompleted(true); setActiveTab("exercises"); }} />
-              : <LessonScreens lesson={lesson} onComplete={() => { setTheoryCompleted(true); setActiveTab("exercises"); }} />
-            : <div className="p-6 rounded-xl border border-primary/30 bg-primary/5 text-center space-y-3">
-                <CheckCircle className="h-10 w-10 mx-auto text-primary" />
-                <p className="text-foreground font-semibold">Leçon terminée ! ✅</p>
-                <p className="text-sm text-muted-foreground">Passe aux exercices pour continuer.</p>
-                <Button onClick={() => setActiveTab("exercises")} className="gap-2"><Brain className="h-4 w-4" /> Aller aux exercices</Button>
-              </div>}
-        </TabsContent>
-        <TabsContent value="exercises">
-          {!theoryCompleted
-            ? <div className="p-6 rounded-xl border border-border bg-card text-center space-y-3">
-                <p className="text-foreground font-medium">🔒 Terminez la leçon pour débloquer les exercices</p>
-                <Button variant="outline" onClick={() => setActiveTab("lesson")} className="gap-2"><BookOpen className="h-4 w-4" /> Retour à la leçon</Button>
-              </div>
-            : <QCMTab lesson={lesson} onAllCorrect={() => setExercisesCompleted(true)} onSwitchToDictation={() => setActiveTab("dictation")} />}
-        </TabsContent>
-        <TabsContent value="dictation">
-          {!theoryCompleted || !exercisesCompleted
-            ? <div className="p-6 rounded-xl border border-border bg-card text-center space-y-3">
-                <p className="text-foreground font-medium">{!theoryCompleted ? "🔒 Terminez la leçon pour débloquer la dictée" : "🔒 Obtenez au moins 80% aux exercices pour débloquer la dictée"}</p>
-                <Button variant="outline" onClick={() => setActiveTab(!theoryCompleted ? "lesson" : "exercises")} className="gap-2">
-                  {!theoryCompleted ? <><BookOpen className="h-4 w-4" /> Retour à la leçon</> : <><Brain className="h-4 w-4" /> Retour aux exercices</>}
-                </Button>
-              </div>
-            : <DictationTab lesson={lesson} onAllCorrect={() => setDictationCompleted(true)} />}
-        </TabsContent>
-      </Tabs>
+          {activeTab === "exercises" && (
+            !theoryCompleted
+              ? (
+                <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center shadow-sm space-y-4">
+                  <span className="text-4xl">🔒</span>
+                  <p className="font-bold text-gray-700">Lis d'abord la leçon</p>
+                  <button onClick={() => setActiveTab("lesson")} className="inline-flex items-center gap-2 px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all">
+                    <BookOpen className="h-4 w-4" /> Retour à la leçon
+                  </button>
+                </div>
+              )
+              : <QCMTab lesson={lesson} onAllCorrect={() => { setExercisesCompleted(true); }} onSwitchToDictation={() => setActiveTab("dictation")} />
+          )}
 
+          {activeTab === "dictation" && (
+            !theoryCompleted || !exercisesCompleted
+              ? (
+                <div className="bg-white rounded-2xl border border-gray-100 p-8 text-center shadow-sm space-y-4">
+                  <span className="text-4xl">🔒</span>
+                  <p className="font-bold text-gray-700">
+                    {!theoryCompleted ? "Lis d'abord la leçon" : "Réussis les exercices (80%) pour débloquer la dictée"}
+                  </p>
+                  <button onClick={() => setActiveTab(!theoryCompleted ? "lesson" : "exercises")} className="inline-flex items-center gap-2 px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all">
+                    {!theoryCompleted ? <><BookOpen className="h-4 w-4" /> Retour à la leçon</> : <><Brain className="h-4 w-4" /> Retour aux exercices</>}
+                  </button>
+                </div>
+              )
+              : <DictationTab lesson={lesson} onAllCorrect={() => setDictationCompleted(true)} />
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* ── Leçon complète ── */}
       {allDone && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="p-4 rounded-xl border border-primary bg-primary/10 space-y-3">
-          <p className="text-foreground font-semibold text-center">🎉 Leçon complète !</p>
-          <div className="flex flex-wrap justify-center gap-2">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95, y: 16 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: "spring", stiffness: 240, damping: 20 }}
+          className="bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-6 text-center text-white shadow-xl shadow-emerald-200"
+        >
+          <div className="text-5xl mb-3">🎉</div>
+          <h3 className="text-2xl font-black mb-1">Leçon {lesson.id} terminée !</h3>
+          <p className="text-emerald-100 text-sm mb-5">Exercices + Dictée validés. Continue ta progression !</p>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
             {nextLessonId && onNextLesson
               ? nextLessonId <= maxLessons
-                ? <Button onClick={() => { handleComplete(); onNextLesson(nextLessonId); }} className="gap-2">Leçon suivante <ArrowRight className="h-4 w-4" /></Button>
-                : <a href="/tarifs"><Button variant="secondary" className="gap-2">🔒 Passez au plan Essentiel pour continuer <ArrowRight className="h-4 w-4" /></Button></a>
-              : <Button onClick={handleComplete} className="gap-2"><CheckCircle className="h-4 w-4" /> Terminer</Button>}
-            <Button variant="outline" className="gap-2 border-primary/40 text-primary hover:bg-primary/5"
-              onClick={() => navigate(`/conversation?ref=n1-${lesson.id}`)}>
-              <MessageSquare className="h-4 w-4" /> Pratiquer avec l'assistant
-            </Button>
+                ? (
+                  <button
+                    onClick={() => { handleComplete(); onNextLesson(nextLessonId); }}
+                    className="px-7 py-3.5 bg-white hover:bg-gray-50 text-emerald-700 font-black rounded-2xl transition-all hover:shadow-lg flex items-center gap-2 justify-center"
+                  >
+                    Leçon {nextLessonId} <ArrowRight className="h-4 w-4" />
+                  </button>
+                )
+                : (
+                  <a href="/tarifs">
+                    <button className="px-7 py-3.5 bg-white/20 hover:bg-white/30 text-white font-bold rounded-2xl transition-all flex items-center gap-2">
+                      🔒 Passer au plan Essentiel
+                    </button>
+                  </a>
+                )
+              : (
+                <button onClick={handleComplete} className="px-7 py-3.5 bg-white hover:bg-gray-50 text-emerald-700 font-black rounded-2xl transition-all flex items-center gap-2 justify-center">
+                  <CheckCircle className="h-5 w-5" /> Terminer
+                </button>
+              )}
           </div>
         </motion.div>
       )}

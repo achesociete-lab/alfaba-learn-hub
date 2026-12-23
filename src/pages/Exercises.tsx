@@ -75,8 +75,8 @@ function Niveau1Lessons({ maxLessons, onLessonChange }: { maxLessons: number; on
         onComplete={completeLesson}
         nextLessonId={nextLesson?.id || null}
         onNextLesson={(id) => {
-          const lesson = lessons.find(l => l.id === id);
-          if (lesson) handleSelect(lesson);
+          // Ouvre la leçon interactive (pas les exercices)
+          navigate(`/niveau-1/lecon/${id}`);
         }}
         maxLessons={maxLessons}
       />
