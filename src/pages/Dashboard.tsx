@@ -140,19 +140,36 @@ function NextLessonCard({ lessonNum, isN1, link }: { lessonNum: number; isN1: bo
           />
         </div>
       ) : (
-        <div className="aspect-video bg-gradient-to-br from-emerald-50 to-teal-50 flex flex-col items-center justify-center relative overflow-hidden border-b border-gray-100">
-          <span className="text-7xl font-arabic text-emerald-200 absolute select-none" dir="rtl">
-            {lesson.letter}
-          </span>
-          <div className="relative z-10 flex flex-col items-center gap-2">
-            <div className="w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-200">
-              <Play className="h-6 w-6 text-white ml-1" />
+        <Link to={link}>
+          <div className="aspect-video bg-gradient-to-br from-emerald-500 to-teal-600 flex flex-col items-center justify-center relative overflow-hidden cursor-pointer group">
+            {/* Lettre décorative en fond */}
+            <motion.span
+              animate={{ rotate: [0, 2, -2, 0], scale: [1, 1.04, 1] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              className="text-[120px] font-arabic text-white/10 absolute select-none leading-none"
+              dir="rtl"
+            >
+              {lesson.letter}
+            </motion.span>
+
+            {/* Contenu centré */}
+            <div className="relative z-10 flex flex-col items-center gap-3 text-center px-6">
+              <motion.div
+                whileHover={{ scale: 1.1 }}
+                className="w-16 h-16 bg-white/20 backdrop-blur rounded-full flex items-center justify-center group-hover:bg-white/30 transition-colors shadow-xl"
+              >
+                <Play className="h-7 w-7 text-white ml-1" />
+              </motion.div>
+              <div>
+                <p className="text-white font-black text-lg">{lesson.title}</p>
+                <p className="text-emerald-100 text-sm font-arabic mt-0.5" dir="rtl">{lesson.titleAr}</p>
+              </div>
+              <span className="text-xs text-emerald-100 bg-white/15 px-4 py-1.5 rounded-full font-semibold">
+                Leçon interactive · Cliquer pour commencer
+              </span>
             </div>
-            <span className="text-xs text-emerald-600 font-semibold bg-white/80 px-3 py-1 rounded-full">
-              Vidéo disponible prochainement
-            </span>
           </div>
-        </div>
+        </Link>
       )}
 
       {/* Info + CTA */}
