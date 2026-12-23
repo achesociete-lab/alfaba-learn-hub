@@ -85,7 +85,7 @@ const lesson1: Lesson = {
         { letter: "د", name: "Dâl", sound: "d comme 'dent'" },
         { letter: "ذ", name: "Dhâl", sound: "son entre les dents (vibré)" },
         { letter: "ر", name: "Râ'", sound: "r roulé" },
-        { letter: "ز", name: "Zayn", sound: "z comme 'zèbre'" },
+        { letter: "ز", name: "Zay", sound: "z comme 'zèbre'" },
         { letter: "س", name: "Sîn", sound: "s comme 'soleil'" },
         { letter: "ش", name: "Shîn", sound: "ch comme 'chat'" },
         { letter: "ص", name: "Sâd", sound: "s emphatique (lourd)" },
